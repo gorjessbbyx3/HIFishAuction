@@ -19,3 +19,7 @@ requests
 schedule
 scikit-learn
 streamlit
+trafilatura
+psycopg2-binary
+python-dotenv
+sqlalchemy

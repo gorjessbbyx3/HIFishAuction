@@ -18,20 +18,7 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Hawaii Fish Auction App"
-
-[[workflows.workflow]]
-name = "Hawaii Fish Auction App"
-author = "agent"
-mode = "sequential"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "streamlit run app.py --server.port 5000"
-waitForPort = 5000
-
-[workflows.workflow.metadata]
-outputType = "webview"
+args = "Tesla Fish Intelligence"
 
 [[workflows.workflow]]
 name = "Hawaii Fish Auction Fixed"
@@ -41,6 +28,15 @@ mode = "sequential"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "streamlit run app.py --server.port 8501"
+
+[[workflows.workflow]]
+name = "Tesla Fish Intelligence"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "streamlit run tesla_app.py --server.port 5000"
+waitForPort = 5000
 
 [[ports]]
 localPort = 5000
