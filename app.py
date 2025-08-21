@@ -159,7 +159,7 @@ def main():
             ]
         
         # Species input method selection
-        input_method = st.radio("", ["Select from list", "Type species name"], horizontal=True, label_visibility="collapsed")
+        input_method = st.radio("Species Input Method", ["Select from list", "Type species name"], horizontal=True, label_visibility="collapsed")
         
         if input_method == "Select from list":
             selected_species = st.selectbox("Choose species:", st.session_state.custom_species_list, label_visibility="collapsed")
@@ -749,7 +749,7 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
 
         historical_data = data_manager.get_historical_price_data()
 
-        if historical_data:
+        if historical_data is not None and not historical_data.empty:
             fig = px.line(
                 historical_data, 
                 x='date', 
@@ -766,7 +766,7 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
 
         prediction_results = data_manager.get_prediction_results()
 
-        if prediction_results:
+        if prediction_results is not None and not prediction_results.empty:
             fig = go.Figure()
             fig.add_trace(go.Scatter(
                 x=prediction_results['date'],
