@@ -1,6 +1,8 @@
-from typing import Dict, Any, List
 import pandas as pd
 import numpy as np
+from typing import Dict, Any, List
+from datetime import datetime
+import re
 
 def format_currency(amount: float) -> str:
     """Format currency values"""
@@ -14,17 +16,21 @@ def get_confidence_color(confidence: float) -> str:
         return "#28a745"  # Green
     elif confidence >= 0.6:
         return "#ffc107"  # Yellow
+    elif confidence >= 0.4:
+        return "#fd7e14"  # Orange
     else:
         return "#dc3545"  # Red
 
-def get_recommendation_icon(action: str) -> str:
+def get_recommendation_icon(recommendation: str) -> str:
     """Get icon for recommendation action"""
     icons = {
         'buy_now': '✅',
         'wait': '⏳',
-        'monitor': '🤔'
+        'monitor': '👀',
+        'sell': '💰',
+        'hold': '🤝'
     }
-    return icons.get(action, '📊')
+    return icons.get(recommendation, '📊')
 
 def get_species_emoji(species: str) -> str:
     """Get emoji representation for fish species"""

@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 from datetime import datetime, timedelta
 import sqlite3
 import os
+import numpy as np
 from data_manager import DataManager
 from prediction_model import PredictionModel
 from weather_service import WeatherService
