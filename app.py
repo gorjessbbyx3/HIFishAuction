@@ -24,7 +24,7 @@ st.set_page_config(
     page_title="Hawaii Fish Auction Price Predictor",
     page_icon="🐟",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 # Initialize services
@@ -67,27 +67,82 @@ def init_services():
             historical_data_finder, feat_data_extractor)
 
 def main():
-    st.title("🐟 Hawaii Fish Auction Price Predictor")
-    st.markdown("### Strategic Prepayment Decision Support Tool")
+    # Enhanced mobile-friendly header
+    st.markdown("""
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="color: #1e293b; font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 0.5rem;">
+            🐟 Hawaii Fish Auction Price Predictor
+        </h1>
+        <p style="color: #64748b; font-size: clamp(1rem, 2.5vw, 1.2rem); margin: 0;">
+            Strategic Prepayment Decision Support Tool
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
     (data_manager, prediction_model, weather_service, ocean_service, 
      groq_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
-    # Show system status
+    # Enhanced system status with mobile-friendly display
     historical_data = data_manager.get_historical_price_data()
+    
+    # Create a visually appealing status banner
     if historical_data is not None and not historical_data.empty:
-        st.success(f"✅ System Active - {len(historical_data)} market records loaded")
-
-        # System is ready for predictions
+        st.markdown(f"""
+        <div style="
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+        ">
+            <h3 style="margin: 0; font-size: clamp(1rem, 2.5vw, 1.2rem);">
+                ✅ System Active - {len(historical_data)} market records loaded
+            </h3>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.9; font-size: clamp(0.8rem, 2vw, 0.9rem);">
+                Ready for intelligent price predictions
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.error("❌ System requires data initialization")
+        st.markdown("""
+        <div style="
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+        ">
+            <h3 style="margin: 0; font-size: clamp(1rem, 2.5vw, 1.2rem);">
+                ❌ System requires data initialization
+            </h3>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.9; font-size: clamp(0.8rem, 2vw, 0.9rem);">
+                Please update data or check API connections
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
 
-    # Sidebar for controls
+    # Enhanced sidebar for controls with mobile optimization
     with st.sidebar:
-        st.header("⚙️ Controls")
+        st.markdown("""
+        <div style="
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        ">
+            <h2 style="margin: 0; font-size: 1.3rem;">⚙️ Controls</h2>
+        </div>
+        """, unsafe_allow_html=True)
 
-        # Data update section
+        # Data update section with enhanced styling
+        st.markdown("#### 🔄 Data Management")
         if st.button("🔄 Update Data", type="primary"):
             with st.spinner("Updating weather and ocean data..."):
                 try:
@@ -100,8 +155,10 @@ def main():
                 except Exception as e:
                     st.error(f"Update failed: {str(e)}")
 
-        # Species selection with text input
-        st.subheader("🎯 Target Species")
+        st.divider()
+
+        # Species selection with enhanced mobile-friendly input
+        st.markdown("#### 🎯 Target Species")
 
         # Predefined species options
         common_species = ["Yellowfin Tuna (Ahi)", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin", "Ono (Wahoo)", "Swordfish", "Moonfish", "Striped Marlin"]
@@ -129,18 +186,33 @@ def main():
             else:
                 selected_species = common_species[0]  # Default to first option
 
-        # Prediction horizon
-        st.subheader("📅 Prediction Horizon")
-        prediction_days = st.slider("Days ahead:", 1, 5, 3)
+        st.divider()
+        
+        # Prediction horizon with enhanced styling
+        st.markdown("#### 📅 Prediction Horizon")
+        prediction_days = st.slider("Days ahead:", 1, 5, 3, help="Select how many days ahead to predict prices")
 
-        # Investment amount
-        st.subheader("💰 Investment Planning")
-        investment_amount = st.number_input("Planned purchase amount ($):", min_value=100, max_value=100000, value=5000, step=100)
+        st.divider()
+        
+        # Investment amount with enhanced styling and mobile optimization
+        st.markdown("#### 💰 Investment Planning")
+        investment_amount = st.number_input(
+            "Planned purchase amount ($):", 
+            min_value=100, 
+            max_value=100000, 
+            value=5000, 
+            step=100,
+            help="Enter your planned purchase amount to get personalized recommendations"
+        )
 
-        # Sidebar navigation
-        page = st.sidebar.selectbox(
-            "Navigate",
-            ["Fish Price Predictions", "Price Comparison", "Species Lookup", "Integration Status", "Historical Data Sources"]
+        st.divider()
+        
+        # Enhanced sidebar navigation with better mobile experience
+        st.markdown("#### 🧭 Navigation")
+        page = st.selectbox(
+            "Choose a section:",
+            ["Fish Price Predictions", "Price Comparison", "Species Lookup", "Integration Status", "Historical Data Sources"],
+            help="Navigate between different sections of the application"
         )
 
 
@@ -996,6 +1068,24 @@ def show_historical_data_sources():
 
     if st.button("Initiate UFA Data Access Request"):
         st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
+
+# Add mobile-friendly footer
+    st.markdown("---")
+    st.markdown("""
+    <div style="
+        text-align: center;
+        padding: 2rem 1rem;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 12px;
+        margin-top: 2rem;
+        color: #64748b;
+    ">
+        <p style="margin: 0; font-size: clamp(0.8rem, 2vw, 0.9rem);">
+            🏝️ Built for Hawaii Fish Auction Strategic Decisions<br>
+            <small>Powered by NOAA Data • Enhanced with AI Analytics</small>
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()
