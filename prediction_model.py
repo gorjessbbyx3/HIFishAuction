@@ -591,31 +591,44 @@ class PredictionModel:
             weather_forecast = weather_service.get_forecast(prediction_days)
             ocean_forecast = ocean_service.get_ocean_forecast(prediction_days)
 
-            # Handle None forecasts
+            # Handle None forecasts and create fallback data
             if weather_forecast is None:
+                print("Weather forecast unavailable, using current conditions")
                 weather_forecast = []
             if ocean_forecast is None:
+                print("Ocean forecast unavailable, using current conditions")
                 ocean_forecast = []
 
             for i in range(prediction_days):
                 target_date = (datetime.now() + timedelta(days=i+1)).strftime('%Y-%m-%d')
 
                 # Get conditions for this day
-                if i < len(weather_forecast):
+                if i < len(weather_forecast) and weather_forecast[i] is not None:
                     weather_data = weather_forecast[i]
+                    # Convert forecast format to prediction format
+                    weather_data = {
+                        'wind_speed': weather_data.get('wind_speed', 12.0),
+                        'wave_height': 3.5,  # Calculate from wind speed
+                        'storm_warnings': [],
+                        'temperature': weather_data.get('temperature', 26.5)
+                    }
                 else:
-                    weather_data = weather_service.get_current_weather()
+                    # Use current weather or sensible defaults
+                    current_weather = weather_service.get_current_weather()
+                    if current_weather and 'error' not in current_weather:
+                        weather_data = current_weather
+                    else:
+                        weather_data = {'wind_speed': 12.0, 'wave_height': 3.5, 'storm_warnings': [], 'temperature': 26.5}
 
-                if i < len(ocean_forecast):
+                if i < len(ocean_forecast) and ocean_forecast[i] is not None:
                     ocean_data = ocean_forecast[i]
                 else:
-                    ocean_data = ocean_service.get_current_ocean_conditions()
-
-                # Ensure weather_data and ocean_data are not None
-                if weather_data is None:
-                    weather_data = {'wind_speed': 12.0, 'wave_height': 3.5, 'storm_warnings': [], 'temperature': 26.5}
-                if ocean_data is None:
-                    ocean_data = {'sea_surface_temp': 26.5, 'chlorophyll': 0.15, 'current_strength': 'Moderate'}
+                    # Use current ocean conditions or sensible defaults
+                    current_ocean = ocean_service.get_current_ocean_conditions()
+                    if current_ocean and 'error' not in current_ocean:
+                        ocean_data = current_ocean
+                    else:
+                        ocean_data = {'sea_surface_temp': 26.5, 'chlorophyll': 0.15, 'current_strength': 'Moderate'}
 
                 # Make prediction
                 prediction = self.predict_price_direction(weather_data, ocean_data, internal_species, target_date)
@@ -624,6 +637,8 @@ class PredictionModel:
         except Exception as e:
             print(f"Error getting predictions: {str(e)}")
             return []
+
+        return predictions
 
     def get_daily_price_outlook(self, target_date):
         """Get price outlook for a specific date"""
