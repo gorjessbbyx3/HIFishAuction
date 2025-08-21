@@ -1,24 +1,26 @@
 
-/* Enhanced Hawaii Fish Auction Predictor Styles - Modern Design */
+/* Enterprise Hawaii Fish Auction Analytics - Professional Dashboard */
 
-/* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+/* Import enterprise fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap');
 
-/* Color Variables - Enhanced Palette */
+/* Enterprise Color Palette */
 :root {
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --secondary-gradient: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    /* Primary enterprise colors */
+    --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    --secondary-gradient: linear-gradient(135deg, #0f172a 0%, #334155 100%);
     --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
     --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     --error-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     --ocean-gradient: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-    --neutral-gradient: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
-    --background-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%);
+    --neutral-gradient: linear-gradient(135deg, #64748b 0%, #475569 100%);
+    --background-gradient: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #ffffff 100%);
     
-    /* Enhanced shadows */
-    --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-    --card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.12);
-    --card-shadow-intense: 0 20px 60px rgba(0, 0, 0, 0.15);
+    /* Professional shadows with depth */
+    --card-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+    --card-shadow-hover: 0 8px 40px rgba(0, 0, 0, 0.12);
+    --card-shadow-intense: 0 12px 50px rgba(0, 0, 0, 0.15);
+    --header-shadow: 0 4px 25px rgba(30, 58, 138, 0.15);
     
     /* Modern border radius */
     --border-radius: 16px;
@@ -111,7 +113,7 @@
     }
 }
 
-/* Global Styles */
+/* Enterprise Global Styles */
 * {
     box-sizing: border-box;
 }
@@ -125,9 +127,125 @@
 
 .main .block-container {
     animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    padding: var(--spacing-md) var(--spacing-lg);
-    max-width: 1400px;
+    padding: var(--spacing-lg) var(--spacing-lg);
+    max-width: 1600px;
     margin: 0 auto;
+}
+
+/* Enterprise Dashboard Components */
+.dashboard-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--primary-gradient);
+    border-radius: 16px 16px 0 0;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+    border-color: #cbd5e1;
+}
+
+/* Enterprise metric cards */
+.metric-enterprise {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.metric-enterprise::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--primary-gradient);
+}
+
+.metric-enterprise:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* Enterprise headers */
+.section-header {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+.section-subtitle {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0.25rem 0 0 0;
+    font-weight: 400;
+}
+
+/* Status indicators enterprise style */
+.status-enterprise {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.status-enterprise.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #065f46;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.status-enterprise.warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #92400e;
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.status-enterprise.error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #991b1b;
+    border-color: rgba(239, 68, 68, 0.3);
 }
 
 /* Enhanced Typography */
