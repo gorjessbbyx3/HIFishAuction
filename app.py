@@ -148,9 +148,151 @@ def main():
 
     with control_col2:
         st.markdown("**🎯 Target Species**")
-        # Predefined species options
-        common_species = ["Yellowfin Tuna (Ahi)", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin", "Ono (Wahoo)", "Swordfish", "Moonfish", "Striped Marlin"]
-        selected_species = st.selectbox("Choose species:", common_species, label_visibility="collapsed")
+        
+        # Load saved species list from session state
+        if 'custom_species_list' not in st.session_state:
+            st.session_state.custom_species_list = [
+                "Yellowfin Tuna (Ahi)", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin", 
+                "Ono (Wahoo)", "Swordfish", "Moonfish", "Striped Marlin", "Skipjack Tuna",
+                "Albacore Tuna", "Blue Marlin", "Striped Marlin", "Shortbill Spearfish",
+                "Broadbill Swordfish", "Oilfish", "Escolar", "Pink Snapper", "Deep Sea Red Snapper"
+            ]
+        
+        # Species input method selection
+        input_method = st.radio("", ["Select from list", "Type species name"], horizontal=True, label_visibility="collapsed")
+        
+        if input_method == "Select from list":
+            selected_species = st.selectbox("Choose species:", st.session_state.custom_species_list, label_visibility="collapsed")
+        else:
+            # Text input with predictive matching
+            typed_species = st.text_input("Enter species name:", placeholder="e.g., Yellowfin Tuna, Mahi-mahi, Ono", label_visibility="collapsed")
+            
+            # Store the selected species in session state to maintain selection
+            if 'current_typed_species' not in st.session_state:
+                st.session_state.current_typed_species = ""
+            
+            if typed_species:
+                # Find matching species using fuzzy matching
+                matches = []
+                typed_lower = typed_species.lower()
+                
+                # Exact matches first
+                exact_matches = [s for s in st.session_state.custom_species_list if typed_lower in s.lower()]
+                
+                # Partial matches (words)
+                partial_matches = [s for s in st.session_state.custom_species_list 
+                                 if any(word in s.lower() for word in typed_lower.split()) and s not in exact_matches]
+                
+                # Beginning matches (starts with)
+                start_matches = [s for s in st.session_state.custom_species_list 
+                               if s.lower().startswith(typed_lower) and s not in exact_matches + partial_matches]
+                
+                matches = exact_matches + start_matches + partial_matches
+                
+                if matches:
+                    # Show inline suggestions
+                    if len(matches) <= 5:
+                        st.markdown("**💡 Suggestions:**")
+                        suggestion_cols = st.columns(min(len(matches), 3))
+                        
+                        for i, match in enumerate(matches[:3]):
+                            with suggestion_cols[i]:
+                                if st.button(f"{match}", key=f"suggestion_{i}_{match}", use_container_width=True):
+                                    st.session_state.current_typed_species = match
+                                    selected_species = match
+                                    st.rerun()
+                        
+                        # Show remaining suggestions if any
+                        if len(matches) > 3:
+                            with st.expander(f"Show {len(matches) - 3} more suggestions"):
+                                for match in matches[3:]:
+                                    if st.button(f"✓ {match}", key=f"extra_match_{match}"):
+                                        st.session_state.current_typed_species = match
+                                        selected_species = match
+                                        st.rerun()
+                    else:
+                        st.info(f"Found {len(matches)} matches. Top suggestions:")
+                        for match in matches[:3]:
+                            if st.button(f"✓ {match}", key=f"top_match_{match}"):
+                                st.session_state.current_typed_species = match
+                                selected_species = match
+                                st.rerun()
+                    
+                    # Option to use exact typed name if different from matches
+                    if typed_species not in matches:
+                        col1, col2 = st.columns(2)
+                        with col1:
+                            if st.button(f"Use '{typed_species}' exactly", key="use_exact"):
+                                st.session_state.current_typed_species = typed_species
+                                selected_species = typed_species
+                                # Add to custom list if not already there
+                                if typed_species not in st.session_state.custom_species_list:
+                                    st.session_state.custom_species_list.append(typed_species)
+                                    st.success(f"Added '{typed_species}' to species list!")
+                                st.rerun()
+                        with col2:
+                            if st.button(f"Add & Use '{typed_species}'", key="add_and_use"):
+                                if typed_species not in st.session_state.custom_species_list:
+                                    st.session_state.custom_species_list.append(typed_species)
+                                st.session_state.current_typed_species = typed_species
+                                selected_species = typed_species
+                                st.success(f"Added '{typed_species}' to species list!")
+                                st.rerun()
+                else:
+                    # No matches found - offer to add new species
+                    st.warning(f"No matches found for '{typed_species}'")
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        if st.button(f"+ Add '{typed_species}' to list", key="add_new_species"):
+                            st.session_state.custom_species_list.append(typed_species)
+                            st.session_state.current_typed_species = typed_species
+                            selected_species = typed_species
+                            st.success(f"Added '{typed_species}' to species list!")
+                            st.rerun()
+                    with col2:
+                        if st.button("Use default instead", key="use_default"):
+                            selected_species = st.session_state.custom_species_list[0]
+                            st.rerun()
+                
+                # Use typed species if it's been confirmed
+                if st.session_state.current_typed_species == typed_species:
+                    selected_species = typed_species
+                else:
+                    selected_species = st.session_state.custom_species_list[0]  # Default
+            else:
+                selected_species = st.session_state.custom_species_list[0]  # Default to first option
+        
+        # Add species management option
+        with st.expander("🔧 Manage Species List", expanded=False):
+            st.markdown("**Current Species List:**")
+            
+            col1, col2 = st.columns([3, 1])
+            with col1:
+                # Show current species with option to remove
+                for i, species in enumerate(st.session_state.custom_species_list):
+                    st.write(f"{i+1}. {species}")
+            
+            with col2:
+                # Remove species option
+                species_to_remove = st.selectbox("Remove species:", [""] + st.session_state.custom_species_list, key="remove_species")
+                if species_to_remove and st.button("Remove", key="remove_button"):
+                    if len(st.session_state.custom_species_list) > 1:  # Keep at least one species
+                        st.session_state.custom_species_list.remove(species_to_remove)
+                        st.success(f"Removed '{species_to_remove}'")
+                        st.rerun()
+                    else:
+                        st.error("Cannot remove the last species")
+            
+            # Add species directly
+            st.markdown("**Add New Species:**")
+            new_species = st.text_input("Enter new species name:", key="new_species_direct")
+            if st.button("Add Species", key="add_direct") and new_species:
+                if new_species not in st.session_state.custom_species_list:
+                    st.session_state.custom_species_list.append(new_species)
+                    st.success(f"Added '{new_species}' to the list!")
+                    st.rerun()
+                else:
+                    st.warning(f"'{new_species}' is already in the list")
 
     with control_col3:
         st.markdown("**📅 Prediction Horizon**")
