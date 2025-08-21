@@ -1,3 +1,4 @@
+
 beautifulsoup4==4.13.4
 selenium==4.35.0
 h11==0.16.0
@@ -10,3 +11,11 @@ trio==0.30.0
 trio-websocket==0.12.2
 websocket-client==1.8.0
 wsproto==1.2.0
+groq
+numpy
+pandas
+plotly
+requests
+schedule
+scikit-learn
+streamlit
