@@ -91,7 +91,7 @@ def main():
                 radial-gradient(circle at 75% 75%, rgba(255,255,255,0.05) 0%, transparent 50%);
             pointer-events: none;
         "></div>
-        
+
         <!-- Header content -->
         <div style="
             position: relative;
@@ -135,7 +135,7 @@ def main():
                         ">Enterprise Price Intelligence Platform</p>
                     </div>
                 </div>
-                
+
                 <!-- Status indicators -->
                 <div style="
                     display: flex;
@@ -167,7 +167,7 @@ def main():
                     </div>
                 </div>
             </div>
-            
+
             <!-- Breadcrumb and key metrics bar -->
             <div style="
                 display: flex;
@@ -191,7 +191,7 @@ def main():
                     <span>›</span>
                     <span style="color: #fbbf24;">Live Session</span>
                 </div>
-                
+
                 <div style="
                     display: flex;
                     gap: 2rem;
@@ -222,7 +222,7 @@ def main():
 
     # Enhanced system status with modern design
     historical_data = data_manager.get_historical_price_data()
-    
+
     # Create a visually appealing status banner with enhanced design
     if historical_data is not None and not historical_data.empty:
         st.markdown(f"""
@@ -343,10 +343,10 @@ def main():
         </div>
     </div>
     """, unsafe_allow_html=True)
-    
+
     # Create control sections in columns
     control_col1, control_col2, control_col3, control_col4 = st.columns([1, 1, 1, 1])
-    
+
     with control_col1:
         st.markdown("""
         <div style="
@@ -379,7 +379,7 @@ def main():
             </div>
         </div>
         """, unsafe_allow_html=True)
-        
+
         if st.button("🔄 Update Data", type="primary", key="update_data_btn"):
             with st.spinner("Updating weather and ocean data..."):
                 try:
@@ -424,7 +424,7 @@ def main():
             </div>
         </div>
         """, unsafe_allow_html=True)
-        
+
         # Load saved species list from session state
         if 'custom_species_list' not in st.session_state:
             st.session_state.custom_species_list = [
@@ -433,51 +433,51 @@ def main():
                 "Albacore Tuna", "Blue Marlin", "Striped Marlin", "Shortbill Spearfish",
                 "Broadbill Swordfish", "Oilfish", "Escolar", "Pink Snapper", "Deep Sea Red Snapper"
             ]
-        
+
         # Species input method selection
         input_method = st.radio("Species Input Method", ["Select from list", "Type species name"], horizontal=True, label_visibility="collapsed")
-        
+
         if input_method == "Select from list":
             selected_species = st.selectbox("Choose species:", st.session_state.custom_species_list, label_visibility="collapsed")
         else:
             # Text input with predictive matching
             typed_species = st.text_input("Enter species name:", placeholder="e.g., Yellowfin Tuna, Mahi-mahi, Ono", label_visibility="collapsed")
-            
+
             # Store the selected species in session state to maintain selection
             if 'current_typed_species' not in st.session_state:
                 st.session_state.current_typed_species = ""
-            
+
             if typed_species:
                 # Find matching species using fuzzy matching
                 matches = []
                 typed_lower = typed_species.lower()
-                
+
                 # Exact matches first
                 exact_matches = [s for s in st.session_state.custom_species_list if typed_lower in s.lower()]
-                
+
                 # Partial matches (words)
                 partial_matches = [s for s in st.session_state.custom_species_list 
                                  if any(word in s.lower() for word in typed_lower.split()) and s not in exact_matches]
-                
+
                 # Beginning matches (starts with)
                 start_matches = [s for s in st.session_state.custom_species_list 
                                if s.lower().startswith(typed_lower) and s not in exact_matches + partial_matches]
-                
+
                 matches = exact_matches + start_matches + partial_matches
-                
+
                 if matches:
                     # Show inline suggestions
                     if len(matches) <= 5:
                         st.markdown("**💡 Suggestions:**")
                         suggestion_cols = st.columns(min(len(matches), 3))
-                        
+
                         for i, match in enumerate(matches[:3]):
                             with suggestion_cols[i]:
                                 if st.button(f"{match}", key=f"suggestion_{i}_{match}", use_container_width=True):
                                     st.session_state.current_typed_species = match
                                     selected_species = match
                                     st.rerun()
-                        
+
                         # Show remaining suggestions if any
                         if len(matches) > 3:
                             with st.expander(f"Show {len(matches) - 3} more suggestions"):
@@ -493,7 +493,7 @@ def main():
                                 st.session_state.current_typed_species = match
                                 selected_species = match
                                 st.rerun()
-                    
+
                     # Option to use exact typed name if different from matches
                     if typed_species not in matches:
                         col1, col2 = st.columns(2)
@@ -529,7 +529,7 @@ def main():
                         if st.button("Use default instead", key="use_default"):
                             selected_species = st.session_state.custom_species_list[0]
                             st.rerun()
-                
+
                 # Use typed species if it's been confirmed
                 if st.session_state.current_typed_species == typed_species:
                     selected_species = typed_species
@@ -537,17 +537,17 @@ def main():
                     selected_species = st.session_state.custom_species_list[0]  # Default
             else:
                 selected_species = st.session_state.custom_species_list[0]  # Default to first option
-        
+
         # Add species management option
         with st.expander("🔧 Manage Species List", expanded=False):
             st.markdown("**Current Species List:**")
-            
+
             col1, col2 = st.columns([3, 1])
             with col1:
                 # Show current species with option to remove
                 for i, species in enumerate(st.session_state.custom_species_list):
                     st.write(f"{i+1}. {species}")
-            
+
             with col2:
                 # Remove species option
                 species_to_remove = st.selectbox("Remove species:", [""] + st.session_state.custom_species_list, key="remove_species")
@@ -558,7 +558,7 @@ def main():
                         st.rerun()
                     else:
                         st.error("Cannot remove the last species")
-            
+
             # Add species directly
             st.markdown("**Add New Species:**")
             new_species = st.text_input("Enter new species name:", key="new_species_direct")
@@ -737,7 +737,7 @@ def main():
                     <div>System Analytics</div>
                 </div>
             </div>
-            
+
             <!-- Quick actions -->
             <div style="
                 display: flex;
@@ -771,7 +771,7 @@ def main():
             </div>
         </div>
     </div>
-    
+
     <style>
     .nav-item:hover:not(.active) {
         background: #f1f5f9 !important;
@@ -786,13 +786,13 @@ def main():
 
     with tab1:
         display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer)
-    
+
     with tab2:
         display_market_analysis_tab(data_manager, prediction_model, groq_service, global_analyzer)
-    
+
     with tab3:
         display_conditions_tab(weather_service, ocean_service)
-    
+
     with tab4:
         display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data)
 
@@ -904,24 +904,24 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
         st.subheader("🌍 Global Market Context")
         try:
             global_analysis = global_analyzer.analyze_global_price_pressure(selected_species, current_price)
-            
+
             col1, col2 = st.columns(2)
-            
+
             with col1:
                 st.markdown("**Global Market Influence**")
                 correlation = global_analysis.get('correlation_strength', 0.3)
                 sensitivity = global_analysis.get('global_conditions', {}).get('market_sensitivity', 'Moderate')
-                
+
                 st.metric("Market Correlation", f"{correlation*100:.0f}%")
                 st.metric("Global Sensitivity", sensitivity)
-                
+
             with col2:
                 st.markdown("**International Price Comparison**")
                 # Simulate global prices based on correlation
                 global_price = current_price * (0.9 + (correlation * 0.2))
                 japanese_price = global_price * 1.15
                 us_mainland_price = global_price * 0.95
-                
+
                 st.metric("Japan Market", f"${japanese_price:.2f}/lb")
                 st.metric("US Mainland", f"${us_mainland_price:.2f}/lb")
 
@@ -932,12 +932,12 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
 
         # Strategic recommendation
         st.subheader("💡 Strategic Recommendation")
-        
+
         # Generate recommendation based on prediction
         recommendation = generate_recommendation(prediction, investment_amount, current_conditions)
 
         col1, col2 = st.columns(2)
-        
+
         with col1:
             if recommendation['action'] == 'buy_now':
                 st.success(f"✅ **RECOMMEND: Buy Now**")
@@ -995,24 +995,24 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
     try:
         # Weekly Price Outlook Calendar (moved from predictions tab)
         st.subheader("📅 Weekly Price Outlook Calendar")
-        
+
         from datetime import datetime, timedelta
-        
+
         # Create weekly calendar
         days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
         current_date = datetime.now()
-        
+
         # Generate price outlook for the week
         cols = st.columns(7)
         for i, day in enumerate(days):
             with cols[i]:
                 date = current_date + timedelta(days=i)
-                
+
                 # Simulate price outlook (in real app, this would come from your model)
                 import random
                 random.seed(date.day + date.month)  # Consistent but varied results
                 price_outlook = random.choice(['📈 Higher', '📊 Normal', '📉 Lower'])
-                
+
                 # Color coding
                 if '📈' in price_outlook:
                     color = "#ff6b6b"  # Red for higher prices
@@ -1020,7 +1020,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                     color = "#51cf66"  # Green for lower prices  
                 else:
                     color = "#339af0"  # Blue for normal
-                
+
                 st.markdown(f"""
                 <div style="
                     background: {color}; 
@@ -1063,9 +1063,9 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
 
         # Global vs Local Price Comparison
         st.subheader("🌍 Global vs Hawaii Price Comparison")
-        
+
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("**Hawaii Local Prices**")
             try:
@@ -1081,34 +1081,22 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                     )
                     st.plotly_chart(fig, use_container_width=True)
                 else:
-                    # Demo data for species comparison
-                    demo_species = ["Yellowfin Tuna", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin"]
-                    demo_prices = [13.50, 15.20, 8.75, 11.30, 18.90]
-                    demo_trends = ["increasing", "stable", "decreasing", "increasing", "stable"]
-                    
-                    fig = px.bar(
-                        x=demo_species, 
-                        y=demo_prices, 
-                        color=demo_trends,
-                        title="Hawaii Auction Prices",
-                        labels={'y': 'Price ($/lb)', 'x': 'Species'}
-                    )
-                    st.plotly_chart(fig, use_container_width=True)
+                    st.info("Local price data temporarily unavailable - please update data sources")
             except Exception as e:
-                st.info("Local price data temporarily unavailable")
+                st.info("Local price data temporarily unavailable - please update data sources")
 
         with col2:
             st.markdown("**US Market Prices (Selina Wamucii)**")
             try:
                 # Import and use Selina Wamucii data integration
                 from selina_wamucii_integration import get_us_market_data
-                
+
                 market_data = get_us_market_data()
-                
+
                 if isinstance(market_data, dict) and market_data.get('integration_status') == 'active':
                     # Display US Tuna market data
                     us_tuna = market_data.get('us_tuna', {})
-                    
+
                     # Create price comparison chart
                     us_species = ["Tuna (Retail)", "Tuna (Wholesale)", "Salmon", "Lobster", "Crab"]
                     current_price = us_tuna.get('current_price', 15.50) if isinstance(us_tuna, dict) else 15.50
@@ -1119,7 +1107,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                         32.75,  # Lobster estimate
                         24.30   # Crab estimate
                     ]
-                    
+
                     fig = px.bar(
                         x=us_species, 
                         y=us_prices,
@@ -1128,13 +1116,13 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                         color_discrete_sequence=['#1f77b4']
                     )
                     st.plotly_chart(fig, use_container_width=True)
-                    
+
                     # Display market insights
                     insights = market_data.get('market_insights', {}) if isinstance(market_data, dict) else {}
                     if isinstance(insights, dict) and insights:
                         summary = insights.get('market_summary', 'No summary available')
                         st.markdown(f"**Market Summary:** {summary[:100]}...")
-                        
+
                         trend = us_tuna.get('price_trend', 'stable') if isinstance(us_tuna, dict) else 'stable'
                         if trend == 'increasing':
                             st.success(f"📈 US Tuna: {trend.title()} trend")
@@ -1143,21 +1131,9 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                         else:
                             st.info(f"📊 US Tuna: {trend.title()} trend")
                 else:
-                    # Fallback to demo data
-                    demo_species = ["Yellowfin Tuna", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin"]
-                    demo_prices = [15.50, 17.20, 9.75, 12.30, 19.90]
-                    
-                    fig = px.bar(
-                        x=demo_species, 
-                        y=demo_prices,
-                        title="US Market Prices (Demo)",
-                        labels={'y': 'Price ($/lb)', 'x': 'Species'},
-                        color_discrete_sequence=['#ff7f0e']
-                    )
-                    st.plotly_chart(fig, use_container_width=True)
-                    
+                    st.info("US market data temporarily unavailable - please update data sources")
             except Exception as e:
-                st.info("US market data temporarily unavailable")
+                st.info("US market data temporarily unavailable - please update data sources")
 
         # Seasonal patterns
         st.subheader("📅 Seasonal Price Patterns")
@@ -1174,23 +1150,9 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                 )
                 st.plotly_chart(fig, use_container_width=True)
             else:
-                # Demo seasonal data
-                months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
-                         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-                tuna_prices = [14.2, 13.8, 12.9, 11.5, 10.8, 11.2, 
-                              12.5, 13.8, 15.1, 16.2, 15.8, 14.9]
-                mahi_prices = [9.5, 8.8, 8.2, 7.9, 8.4, 9.1, 
-                              9.8, 10.2, 9.6, 8.9, 8.5, 9.2]
-                
-                fig = px.line(
-                    title="Historical Seasonal Price Patterns"
-                )
-                fig.add_scatter(x=months, y=tuna_prices, mode='lines+markers', name='Yellowfin Tuna')
-                fig.add_scatter(x=months, y=mahi_prices, mode='lines+markers', name='Mahi-mahi')
-                fig.update_layout(xaxis_title="Month", yaxis_title="Avg Price ($/lb)")
-                st.plotly_chart(fig, use_container_width=True)
+                st.info("Seasonal pattern data temporarily unavailable - please update data sources")
         except Exception as e:
-            st.info("Seasonal pattern data temporarily unavailable")
+            st.info("Seasonal pattern data temporarily unavailable - please update data sources")
 
     except Exception as e:
         st.error(f"Error loading market analysis: {str(e)}")
@@ -1338,19 +1300,19 @@ def display_conditions_tab(weather_service, ocean_service):
 
         # Risk Assessment Section (moved from predictions tab)
         st.subheader("🎲 Overall Risk Assessment")
-        
+
         # Create comprehensive risk assessment
         wind_speed = weather_data.get('wind_speed', 0)
         wave_height = weather_data.get('wave_height', 0)
         storm_warnings = weather_data.get('storm_warnings', [])
-        
+
         # Calculate overall risk level
         from utils import get_weather_severity_level
         severity_info = get_weather_severity_level(wind_speed, wave_height, storm_warnings)
-        
+
         # Display risk level with detailed information
         col1, col2, col3 = st.columns(3)
-        
+
         with col1:
             if severity_info['level'] in ['minimal', 'low']:
                 st.success("🟢 **Low Risk**")
@@ -1358,9 +1320,9 @@ def display_conditions_tab(weather_service, ocean_service):
                 st.warning("🟡 **Medium Risk**")
             else:
                 st.error("🔴 **High Risk**")
-            
+
             st.markdown(f"**Risk Score:** {severity_info['score']}/10")
-            
+
         with col2:
             st.markdown("**Risk Factors:**")
             if severity_info['factors']:
@@ -1368,7 +1330,7 @@ def display_conditions_tab(weather_service, ocean_service):
                     st.markdown(f"• {factor}")
             else:
                 st.markdown("• No major risk factors")
-                
+
         with col3:
             st.markdown("**Impact Assessment:**")
             st.markdown(f"{severity_info['description']}")
@@ -1422,13 +1384,13 @@ def display_conditions_tab(weather_service, ocean_service):
 
         # Fish Seasonal Patterns Section
         st.subheader("🐟 Seasonal Fish Patterns")
-        
+
         # Create seasonal patterns visualization
         col1, col2 = st.columns(2)
-        
+
         with col1:
             st.markdown("**Peak Season Calendar**")
-            
+
             # Demo seasonal data for key species
             seasonal_data = {
                 'Yellowfin Tuna': {'peak': 'Jun-Sep', 'low': 'Dec-Feb', 'status': 'High Season'},
@@ -1437,7 +1399,7 @@ def display_conditions_tab(weather_service, ocean_service):
                 'Opah': {'peak': 'May-Aug', 'low': 'Dec-Feb', 'status': 'Moderate Season'},
                 'Marlin': {'peak': 'Jul-Nov', 'low': 'Feb-Apr', 'status': 'High Season'}
             }
-            
+
             for species, info in seasonal_data.items():
                 if info['status'] == 'Peak Season':
                     st.success(f"🐟 **{species}** - {info['status']}")
@@ -1445,24 +1407,24 @@ def display_conditions_tab(weather_service, ocean_service):
                     st.info(f"🐟 **{species}** - {info['status']}")
                 else:
                     st.warning(f"🐟 **{species}** - {info['status']}")
-                    
+
                 st.caption(f"Peak: {info['peak']} | Low: {info['low']}")
-        
+
         with col2:
             st.markdown("**Seasonal Price Chart**")
             # Create seasonal price visualization
             import plotly.express as px
             import pandas as pd
-            
+
             months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
                      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-            
+
             # Demo seasonal price data
             tuna_prices = [14.2, 13.8, 12.9, 11.5, 10.8, 11.2, 
                           12.5, 13.8, 15.1, 16.2, 15.8, 14.9]
             mahi_prices = [9.5, 8.8, 8.2, 7.9, 8.4, 9.1, 
                           9.8, 10.2, 9.6, 8.9, 8.5, 9.2]
-            
+
             fig = px.line(title="Seasonal Price Patterns")
             fig.add_scatter(x=months, y=tuna_prices, mode='lines+markers', name='Yellowfin Tuna')
             fig.add_scatter(x=months, y=mahi_prices, mode='lines+markers', name='Mahi-mahi')
@@ -1473,17 +1435,17 @@ def display_conditions_tab(weather_service, ocean_service):
 
         # Global Analysis Map
         st.subheader("🗺️ Global Fishing Conditions Analysis")
-        
+
         st.markdown("**Interactive Global Ocean Conditions Map**")
         st.info("Click on any location below to get regional fishing analysis")
-        
+
         # Create an interactive map with key fishing regions
         col1, col2 = st.columns([2, 1])
-        
+
         with col1:
             # Create a simple map using plotly
             import plotly.graph_objects as go
-            
+
             # Key fishing regions around the world
             locations = {
                 'Hawaii': {'lat': 21.3, 'lon': -157.8, 'temp': 26.5, 'conditions': 'Good'},
@@ -1493,14 +1455,14 @@ def display_conditions_tab(weather_service, ocean_service):
                 'Mediterranean': {'lat': 36.0, 'lon': 15.0, 'temp': 22.4, 'conditions': 'Moderate'},
                 'Atlantic': {'lat': 40.0, 'lon': -30.0, 'temp': 16.8, 'conditions': 'Poor'}
             }
-            
+
             fig = go.Figure()
-            
+
             for location, data in locations.items():
                 color = 'green' if data['conditions'] == 'Excellent' else \
                        'blue' if data['conditions'] == 'Good' else \
                        'orange' if data['conditions'] == 'Moderate' else 'red'
-                
+
                 fig.add_trace(go.Scattergeo(
                     lon=[data['lon']],
                     lat=[data['lat']],
@@ -1509,7 +1471,7 @@ def display_conditions_tab(weather_service, ocean_service):
                     marker=dict(size=15, color=color),
                     name=location
                 ))
-            
+
             fig.update_layout(
                 title="Global Fishing Conditions",
                 geo=dict(
@@ -1520,23 +1482,23 @@ def display_conditions_tab(weather_service, ocean_service):
                 ),
                 height=400
             )
-            
+
             st.plotly_chart(fig, use_container_width=True)
-        
+
         with col2:
             st.markdown("**Regional Analysis**")
-            
+
             selected_region = st.selectbox(
                 "Select a region for detailed analysis:",
                 list(locations.keys())
             )
-            
+
             if selected_region:
                 region_data = locations[selected_region]
                 st.markdown(f"**{selected_region}**")
                 st.metric("Sea Temperature", f"{region_data['temp']}°C")
                 st.metric("Fishing Conditions", region_data['conditions'])
-                
+
                 # Simulate region-specific analysis
                 if region_data['conditions'] == 'Excellent':
                     st.success("Optimal fishing conditions with high catch potential")
@@ -1609,7 +1571,7 @@ def display_data_status_banner_detailed():
                 st.caption("API connection failed")
             else:
                 st.success("✅ NOAA Weather")
-                st.caption("Real-time conditions active")
+                st.caption("Real-time data active")
         except:
             st.error("❌ NOAA Weather")
             st.caption("Connection failed")
@@ -1656,22 +1618,22 @@ def display_data_status_banner_detailed():
 
     # Weekly Price Calendar
     st.markdown("### 📅 Weekly Price Outlook Calendar")
-    
+
     # Create weekly calendar
     days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     current_date = datetime.now()
-    
+
     # Generate price outlook for the week
     cols = st.columns(7)
     for i, day in enumerate(days):
         with cols[i]:
             date = current_date + timedelta(days=i)
-            
+
             # Simulate price outlook (in real app, this would come from your model)
             import random
             random.seed(date.day + date.month)  # Consistent but varied results
             price_outlook = random.choice(['📈 Higher', '📊 Normal', '📉 Lower'])
-            
+
             # Color coding
             if '📈' in price_outlook:
                 color = "#ff6b6b"  # Red for higher prices
@@ -1679,7 +1641,7 @@ def display_data_status_banner_detailed():
                 color = "#51cf66"  # Green for lower prices  
             else:
                 color = "#339af0"  # Blue for normal
-            
+
             st.markdown(f"""
             <div style="
                 background: {color}; 
@@ -1713,7 +1675,7 @@ def display_data_status_banner_detailed():
     **🟢 All Green Status:** High confidence predictions - good for larger investments and strategic buying decisions.
 
     **🟡 Mixed Status:** Moderate confidence - consider smaller purchases or wait for better data.
-    
+
     **🔴 Red Status:** Low confidence - predictions may be unreliable, proceed with caution.
 
     ### ⚠️ Understanding High Risk Warnings

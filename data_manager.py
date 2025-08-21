@@ -127,6 +127,86 @@ class DataManager:
             }
         }
     
+    def get_seasonal_fish_patterns(self):
+        """Get seasonal fish patterns from historical data"""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            query = """
+                SELECT 
+                    species,
+                    strftime('%m', date) as month,
+                    AVG(price_per_lb) as avg_price,
+                    COUNT(*) as records
+                FROM historical_market_data 
+                WHERE date IS NOT NULL
+                GROUP BY species, month
+                HAVING records >= 5
+                ORDER BY species, month
+            """
+            df = pd.read_sql_query(query, conn)
+            conn.close()
+            
+            if not df.empty:
+                # Add seasonal analysis
+                seasonal_patterns = []
+                for species in df['species'].unique():
+                    species_data = df[df['species'] == species]
+                    if len(species_data) >= 6:  # At least 6 months of data
+                        max_month = species_data.loc[species_data['avg_price'].idxmax(), 'month']
+                        min_month = species_data.loc[species_data['avg_price'].idxmin(), 'month']
+                        
+                        month_names = {
+                            '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr',
+                            '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug',
+                            '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec'
+                        }
+                        
+                        current_month = datetime.now().strftime('%m')
+                        peak_range = [max_month]
+                        low_range = [min_month]
+                        
+                        # Determine current status
+                        if current_month in peak_range:
+                            status = 'Peak Season'
+                        elif current_month in low_range:
+                            status = 'Low Season'
+                        else:
+                            status = 'Moderate Season'
+                        
+                        seasonal_patterns.append({
+                            'species': species,
+                            'peak_season': month_names.get(max_month, 'Unknown'),
+                            'low_season': month_names.get(min_month, 'Unknown'),
+                            'current_status': status
+                        })
+                
+                return pd.DataFrame(seasonal_patterns)
+            return pd.DataFrame()
+        except Exception as e:
+            print(f"Error getting seasonal fish patterns: {e}")
+            return pd.DataFrame()
+    
+    def get_seasonal_price_patterns(self):
+        """Get seasonal price patterns for charting"""
+        try:
+            conn = sqlite3.connect(self.db_path)
+            query = """
+                SELECT 
+                    species,
+                    CAST(strftime('%m', date) as INTEGER) as month,
+                    AVG(price_per_lb) as avg_price
+                FROM historical_market_data 
+                WHERE date IS NOT NULL
+                GROUP BY species, month
+                ORDER BY species, month
+            """
+            df = pd.read_sql_query(query, conn)
+            conn.close()
+            return df if not df.empty else None
+        except Exception as e:
+            print(f"Error getting seasonal price patterns: {e}")
+            return None
+    
     def get_default_species_data(self) -> Dict:
         """Load species data - demonstration data following UFA auction structure"""
         print("Loading demonstration species data following Hawaii fish auction patterns")

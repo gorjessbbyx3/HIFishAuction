@@ -206,6 +206,16 @@ class OceanService:
             'error': 'Ocean data APIs unavailable - predictions unreliable'
         }
 
+    def get_global_fishing_conditions(self):
+        """Get global fishing conditions from ocean data sources"""
+        try:
+            # This would integrate with actual global ocean data
+            # For now, return empty to indicate data needed
+            return {}
+        except Exception as e:
+            print(f"Error getting global fishing conditions: {str(e)}")
+            return {}
+
     def update_ocean_data(self):
         """Update ocean data and store in database"""
         try:
