@@ -9,7 +9,6 @@ enableCORS = false
 
 [browser]
 gatherUsageStats = false
-showErrorDetails = true
 
 [theme]
 base = "light"
@@ -20,7 +19,6 @@ textColor = "#1e293b"
 
 [client]
 toolbarMode = "minimal"
-showErrorDetails = true
 
 [logger]
 level = "info"

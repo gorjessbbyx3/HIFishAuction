@@ -70,233 +70,32 @@ def init_services():
             historical_data_finder, feat_data_extractor)
 
 def main():
-    # Enterprise-grade header with professional branding
-    st.markdown("""
-    <div style="
-        background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 25%, #3b82f6 75%, #60a5fa 100%);
-        color: white;
-        padding: 0;
-        margin: -1rem -1rem 2rem -1rem;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 4px 25px rgba(30, 58, 138, 0.15);
-    ">
-        <!-- Subtle background pattern -->
-        <div style="
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: 
-                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.05) 0%, transparent 50%);
-            pointer-events: none;
-        "></div>
-
-        <!-- Header content -->
-        <div style="
-            position: relative;
-            z-index: 1;
-            padding: 2rem 2rem 1.5rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        ">
-            <!-- Top bar with logo and title -->
-            <div style="
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: 1.5rem;
-                flex-wrap: wrap;
-                gap: 1rem;
-            ">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <div style="
-                        background: rgba(255,255,255,0.15);
-                        padding: 0.75rem;
-                        border-radius: 12px;
-                        backdrop-filter: blur(10px);
-                    ">
-                        <span style="font-size: 2rem;">🐟</span>
-                    </div>
-                    <div>
-                        <h1 style="
-                            margin: 0;
-                            font-size: clamp(1.75rem, 4vw, 2.5rem);
-                            font-weight: 700;
-                            font-family: 'Inter', sans-serif;
-                            letter-spacing: -0.025em;
-                            line-height: 1.1;
-                        ">Hawaii Fish Auction Analytics</h1>
-                        <p style="
-                            margin: 0.25rem 0 0 0;
-                            font-size: clamp(0.9rem, 2vw, 1.1rem);
-                            opacity: 0.9;
-                            font-weight: 400;
-                        ">Enterprise Price Intelligence Platform</p>
-                    </div>
-                </div>
-
-                <!-- Status indicators -->
-                <div style="
-                    display: flex;
-                    gap: 0.75rem;
-                    align-items: center;
-                    flex-wrap: wrap;
-                ">
-                    <div style="
-                        background: rgba(16, 185, 129, 0.2);
-                        border: 1px solid rgba(16, 185, 129, 0.3);
-                        padding: 0.5rem 1rem;
-                        border-radius: 20px;
-                        font-size: 0.85rem;
-                        font-weight: 500;
-                        backdrop-filter: blur(10px);
-                    ">
-                        <span style="color: #10b981;">●</span> System Active
-                    </div>
-                    <div style="
-                        background: rgba(59, 130, 246, 0.2);
-                        border: 1px solid rgba(59, 130, 246, 0.3);
-                        padding: 0.5rem 1rem;
-                        border-radius: 20px;
-                        font-size: 0.85rem;
-                        font-weight: 500;
-                        backdrop-filter: blur(10px);
-                    ">
-                        <span style="color: #3b82f6;">●</span> AI Analytics
-                    </div>
-                </div>
-            </div>
-
-            <!-- Breadcrumb and key metrics bar -->
-            <div style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding-top: 1rem;
-                border-top: 1px solid rgba(255,255,255,0.2);
-                flex-wrap: wrap;
-                gap: 1rem;
-            ">
-                <div style="
-                    font-size: 0.9rem;
-                    opacity: 0.8;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                ">
-                    <span>Dashboard</span>
-                    <span>›</span>
-                    <span>Price Intelligence</span>
-                    <span>›</span>
-                    <span style="color: #fbbf24;">Live Session</span>
-                </div>
-
-                <div style="
-                    display: flex;
-                    gap: 2rem;
-                    font-size: 0.85rem;
-                    opacity: 0.9;
-                ">
-                    <div style="text-align: center;">
-                        <div style="font-weight: 600; font-size: 1.1rem;">156</div>
-                        <div style="opacity: 0.8;">Predictions</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="font-weight: 600; font-size: 1.1rem;">72%</div>
-                        <div style="opacity: 0.8;">Accuracy</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="font-weight: 600; font-size: 1.1rem;">$2.3M</div>
-                        <div style="opacity: 0.8;">Volume Analyzed</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    # Simplified header
+    st.title("🐟 Hawaii Fish Auction Analytics")
+    st.subheader("Enterprise Price Intelligence Platform")
+    
+    # Simple status indicators
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("System Status", "Active", delta="Operational")
+    with col2:
+        st.metric("AI Analytics", "Online", delta="Ready")
+    with col3:
+        st.metric("Data Sources", "Connected", delta="Live")
 
     (data_manager, prediction_model, weather_service, ocean_service, 
      groq_service, web_search_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
-    # Enhanced system status with modern design
+    # System status check
     historical_data = data_manager.get_historical_price_data()
 
-    # Create a visually appealing status banner with enhanced design
     if historical_data is not None and not historical_data.empty:
-        st.markdown(f"""
-        <div style="
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            padding: 2rem;
-            border-radius: 20px;
-            text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.25);
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-        ">
-            <div style="
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
-                animation: shimmer 3s infinite;
-            "></div>
-            <div style="position: relative; z-index: 1;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
-                <h3 style="margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700;">
-                    System Active & Operational
-                </h3>
-                <p style="margin: 0.5rem 0; opacity: 0.95; font-size: clamp(1rem, 2.5vw, 1.1rem);">
-                    {len(historical_data):,} market records loaded and analyzed
-                </p>
-                <p style="margin: 0; opacity: 0.85; font-size: clamp(0.9rem, 2vw, 1rem);">
-                    🚀 Ready for intelligent price predictions
-                </p>
-            </div>
-        </div>
-        <style>
-        @keyframes shimmer {{
-            0% {{ transform: translateX(-100%); }}
-            100% {{ transform: translateX(100%); }}
-        }}
-        </style>
-        """, unsafe_allow_html=True)
+        st.success(f"✅ System Active & Operational - {len(historical_data):,} market records loaded")
+        st.info("🚀 Ready for intelligent price predictions")
     else:
-        st.markdown("""
-        <div style="
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: white;
-            padding: 2rem;
-            border-radius: 20px;
-            text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 12px 40px rgba(239, 68, 68, 0.25);
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-        ">
-            <div style="position: relative; z-index: 1;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
-                <h3 style="margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700;">
-                    System Initialization Required
-                </h3>
-                <p style="margin: 0.5rem 0; opacity: 0.95; font-size: clamp(1rem, 2.5vw, 1.1rem);">
-                    Data sources need configuration
-                </p>
-                <p style="margin: 0; opacity: 0.85; font-size: clamp(0.9rem, 2vw, 1rem);">
-                    📞 Please update data or check API connections
-                </p>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.warning("⚠️ System Initialization Required - Data sources need configuration")
+        st.info("📞 Please update data or check API connections")
 
     # Enterprise control panel
     st.markdown("""
@@ -797,6 +596,9 @@ def main():
 
     with tab4:
         display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service)
+    
+    # Display footer
+    show_footer()
 
 def display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service): # Added web_search_service
     st.header("🎯 Price Predictions & Recommendations")
@@ -2064,7 +1866,8 @@ def show_historical_data_sources():
     if st.button("Initiate UFA Data Access Request"):
         st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
 
-# Enhanced modern footer
+def show_footer():
+    """Display the application footer"""
     st.markdown("---")
     st.markdown("""
     <div style="
