@@ -288,6 +288,7 @@ def display_live_metrics(db_manager, weather_service, ocean_service):
     
     # Add loading indicator for mobile
     with st.spinner('Loading real-time data...'):
+        time.sleep(0.1)  # Brief loading indicator
     
     with col1:
         try:
