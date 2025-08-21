@@ -77,6 +77,39 @@ tesla_css = """
     box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
 }
 
+/* Streamlit button override for visibility */
+.stButton > button {
+    background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #ff0000 !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1.5rem !important;
+    font-weight: 600 !important;
+    font-size: 0.9rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.2) !important;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #cc0000 0%, #990000 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(255, 0, 0, 0.4) !important;
+    transform: translateY(-2px) !important;
+}
+
+.stButton > button:active {
+    transform: translateY(0) !important;
+    box-shadow: 0 2px 10px rgba(255, 0, 0, 0.3) !important;
+}
+
+.stButton > button:focus {
+    color: #ffffff !important;
+    border-color: #ff0000 !important;
+    box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.2) !important;
+}
+
 /* Tesla-style data panel */
 .tesla-panel {
     background: rgba(26, 26, 26, 0.9);
