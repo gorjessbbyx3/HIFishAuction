@@ -67,15 +67,51 @@ def init_services():
             historical_data_finder, feat_data_extractor)
 
 def main():
-    # Enhanced mobile-friendly header
+    # Enhanced mobile-friendly header with modern design
     st.markdown("""
-    <div style="text-align: center; margin-bottom: 2rem;">
-        <h1 style="color: #1e293b; font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 0.5rem;">
-            🐟 Hawaii Fish Auction Price Predictor
+    <div style="
+        text-align: center; 
+        margin-bottom: 3rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%);
+        padding: 2rem;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+    ">
+        <div style="
+            font-size: clamp(2.5rem, 6vw, 4rem); 
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        ">🐟</div>
+        <h1 style="
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: clamp(2rem, 5vw, 3.5rem); 
+            margin-bottom: 1rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+        ">
+            Hawaii Fish Auction Price Predictor
         </h1>
-        <p style="color: #64748b; font-size: clamp(1rem, 2.5vw, 1.2rem); margin: 0;">
-            Strategic Prepayment Decision Support Tool
+        <p style="
+            color: #64748b; 
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem); 
+            margin: 0;
+            font-weight: 500;
+            letter-spacing: 0.025em;
+        ">
+            🎯 Strategic Prepayment Decision Support Tool
         </p>
+        <div style="
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 1.5rem auto 0;
+            border-radius: 2px;
+        "></div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -83,46 +119,79 @@ def main():
      groq_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
-    # Enhanced system status with mobile-friendly display
+    # Enhanced system status with modern design
     historical_data = data_manager.get_historical_price_data()
     
-    # Create a visually appealing status banner
+    # Create a visually appealing status banner with enhanced design
     if historical_data is not None and not historical_data.empty:
         st.markdown(f"""
         <div style="
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
             color: white;
-            padding: 1rem;
-            border-radius: 12px;
+            padding: 2rem;
+            border-radius: 20px;
             text-align: center;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.25);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
         ">
-            <h3 style="margin: 0; font-size: clamp(1rem, 2.5vw, 1.2rem);">
-                ✅ System Active - {len(historical_data)} market records loaded
-            </h3>
-            <p style="margin: 0.5rem 0 0 0; opacity: 0.9; font-size: clamp(0.8rem, 2vw, 0.9rem);">
-                Ready for intelligent price predictions
-            </p>
+            <div style="
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+                animation: shimmer 3s infinite;
+            "></div>
+            <div style="position: relative; z-index: 1;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+                <h3 style="margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700;">
+                    System Active & Operational
+                </h3>
+                <p style="margin: 0.5rem 0; opacity: 0.95; font-size: clamp(1rem, 2.5vw, 1.1rem);">
+                    {len(historical_data):,} market records loaded and analyzed
+                </p>
+                <p style="margin: 0; opacity: 0.85; font-size: clamp(0.9rem, 2vw, 1rem);">
+                    🚀 Ready for intelligent price predictions
+                </p>
+            </div>
         </div>
+        <style>
+        @keyframes shimmer {{
+            0% {{ transform: translateX(-100%); }}
+            100% {{ transform: translateX(100%); }}
+        }}
+        </style>
         """, unsafe_allow_html=True)
     else:
         st.markdown("""
         <div style="
             background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
             color: white;
-            padding: 1rem;
-            border-radius: 12px;
+            padding: 2rem;
+            border-radius: 20px;
             text-align: center;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 40px rgba(239, 68, 68, 0.25);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
         ">
-            <h3 style="margin: 0; font-size: clamp(1rem, 2.5vw, 1.2rem);">
-                ❌ System requires data initialization
-            </h3>
-            <p style="margin: 0.5rem 0 0 0; opacity: 0.9; font-size: clamp(0.8rem, 2vw, 0.9rem);">
-                Please update data or check API connections
-            </p>
+            <div style="position: relative; z-index: 1;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+                <h3 style="margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700;">
+                    System Initialization Required
+                </h3>
+                <p style="margin: 0.5rem 0; opacity: 0.95; font-size: clamp(1rem, 2.5vw, 1.1rem);">
+                    Data sources need configuration
+                </p>
+                <p style="margin: 0; opacity: 0.85; font-size: clamp(0.9rem, 2vw, 1rem);">
+                    📞 Please update data or check API connections
+                </p>
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -345,26 +414,59 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
         price_change = predicted_price - current_price
         price_change_percent = (price_change / current_price) * 100
 
-        # Big price prediction display
+        # Enhanced big price prediction display
         st.markdown(f"""
         <div style="
             background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
             color: white;
-            padding: 2rem;
-            border-radius: 20px;
+            padding: 3rem 2rem;
+            border-radius: 24px;
             text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+            margin-bottom: 3rem;
+            box-shadow: 0 16px 48px rgba(59, 130, 246, 0.25);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
         ">
-            <h2 style="margin: 0; font-size: 2.5rem; font-weight: bold;">
-                ${predicted_price:.2f}/lb
-            </h2>
-            <p style="margin: 0.5rem 0; font-size: 1.2rem; opacity: 0.9;">
-                Predicted Price for {selected_species}
-            </p>
-            <p style="margin: 0; font-size: 1rem; opacity: 0.8;">
-                {prediction_days} days ahead
-            </p>
+            <div style="
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2) 0%, transparent 50%);
+                pointer-events: none;
+            "></div>
+            <div style="position: relative; z-index: 1;">
+                <div style="
+                    font-size: clamp(3rem, 8vw, 5rem); 
+                    font-weight: 800; 
+                    margin-bottom: 1rem;
+                    text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                    font-family: 'Poppins', sans-serif;
+                ">
+                    ${predicted_price:.2f}/lb
+                </div>
+                <div style="
+                    font-size: clamp(1.2rem, 3vw, 1.6rem); 
+                    margin-bottom: 1rem;
+                    opacity: 0.95;
+                    font-weight: 500;
+                ">
+                    🎯 Predicted Price for {selected_species}
+                </div>
+                <div style="
+                    font-size: clamp(1rem, 2.5vw, 1.2rem); 
+                    opacity: 0.85;
+                    background: rgba(255,255,255,0.15);
+                    padding: 0.5rem 1rem;
+                    border-radius: 50px;
+                    display: inline-block;
+                    backdrop-filter: blur(5px);
+                ">
+                    📅 {prediction_days} days ahead
+                </div>
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -1561,20 +1663,75 @@ def show_historical_data_sources():
     if st.button("Initiate UFA Data Access Request"):
         st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
 
-# Add mobile-friendly footer
+# Enhanced modern footer
     st.markdown("---")
     st.markdown("""
     <div style="
         text-align: center;
-        padding: 2rem 1rem;
-        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-        border-radius: 12px;
-        margin-top: 2rem;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
+        border-radius: 24px;
+        margin-top: 3rem;
         color: #64748b;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
     ">
-        <p style="margin: 0; font-size: clamp(0.8rem, 2vw, 0.9rem);">
-            🏝️ Built for Hawaii Fish Auction Strategic Decisions<br>
-            <small>Powered by NOAA Data • Enhanced with AI Analytics</small>
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏝️</div>
+        <h3 style="
+            margin: 0 0 1rem 0; 
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        ">
+            Built for Hawaii Fish Auction Strategic Decisions
+        </h3>
+        <div style="
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 2rem; 
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        ">
+            <div style="
+                background: rgba(16, 185, 129, 0.1); 
+                padding: 0.5rem 1rem; 
+                border-radius: 50px; 
+                font-size: 0.9rem;
+                font-weight: 500;
+            ">
+                🌊 NOAA Data Integration
+            </div>
+            <div style="
+                background: rgba(102, 126, 234, 0.1); 
+                padding: 0.5rem 1rem; 
+                border-radius: 50px; 
+                font-size: 0.9rem;
+                font-weight: 500;
+            ">
+                🤖 AI-Powered Analytics
+            </div>
+            <div style="
+                background: rgba(245, 158, 11, 0.1); 
+                padding: 0.5rem 1rem; 
+                border-radius: 50px; 
+                font-size: 0.9rem;
+                font-weight: 500;
+            ">
+                📊 Real-time Predictions
+            </div>
+        </div>
+        <p style="
+            margin: 0; 
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            opacity: 0.8;
+            line-height: 1.5;
+        ">
+            Empowering smarter purchasing decisions through data science and market intelligence
         </p>
     </div>
     """, unsafe_allow_html=True)
