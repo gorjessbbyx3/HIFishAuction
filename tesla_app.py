@@ -33,6 +33,23 @@ tesla_css = """
     color: #ffffff;
 }
 
+/* Mobile responsiveness fixes */
+@media (max-width: 768px) {
+    .stApp {
+        padding: 0.5rem;
+    }
+    
+    .tesla-metric {
+        padding: 1rem;
+        margin: 0.5rem 0;
+    }
+    
+    .tesla-panel {
+        padding: 1rem;
+        margin: 0.5rem 0;
+    }
+}
+
 /* Tesla-style header */
 .tesla-header {
     background: rgba(0, 0, 0, 0.95);
@@ -194,9 +211,55 @@ def init_services():
         st.error(f"Service initialization failed: {e}")
         return None, None, None, None
 
+def create_fallback_manager():
+    """Create fallback data manager for mobile with basic data"""
+    class FallbackManager:
+        def get_recent_auction_data(self, hours=24):
+            # Return empty DataFrame but don't crash
+            return pd.DataFrame()
+        
+        def log_weather_data(self, **kwargs):
+            pass
+        
+        def log_ocean_conditions(self, **kwargs):
+            pass
+    
+    return FallbackManager()
+
 def display_tesla_header():
     """Tesla-style minimal header"""
-    st.markdown(tesla_css, unsafe_allow_html=True)
+    # Add mobile viewport and touch optimization
+    mobile_css = """
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+    /* Touch optimization for mobile */
+    .stButton > button {
+        min-height: 44px !important;
+        touch-action: manipulation !important;
+    }
+    
+    /* Mobile-specific adjustments */
+    @media (max-width: 768px) {
+        .tesla-header {
+            padding: 0.5rem 0;
+            margin-bottom: 1rem;
+        }
+        
+        .tesla-metric {
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .tesla-panel {
+            overflow-x: auto;
+        }
+    }
+    </style>
+    """
+    
+    st.markdown(mobile_css + tesla_css, unsafe_allow_html=True)
     
     col1, col2, col3 = st.columns([3, 4, 3])
     
@@ -216,22 +279,46 @@ def display_tesla_header():
 def display_live_metrics(db_manager, weather_service, ocean_service):
     """Tesla-style live metrics dashboard"""
     
-    # Get real-time data
-    col1, col2, col3, col4 = st.columns(4)
+    # Mobile-responsive columns
+    if st.session_state.get('mobile_view', False):
+        col1, col2 = st.columns(2)
+        col3, col4 = st.columns(2)
+    else:
+        col1, col2, col3, col4 = st.columns(4)
+    
+    # Add loading indicator for mobile
+    with st.spinner('Loading real-time data...'):
     
     with col1:
         try:
-            # Real weather data
-            weather_data = weather_service.get_current_weather()
-            if weather_data and not weather_data.get('error'):
-                temp = weather_data.get('temperature', 0)
-                wind = weather_data.get('wind_speed', 0)
-                
-                st.markdown(f"""
+            # Real weather data with mobile fallback
+            if weather_service:
+                weather_data = weather_service.get_current_weather()
+                if weather_data and not weather_data.get('error'):
+                    temp = weather_data.get('temperature', 0)
+                    wind = weather_data.get('wind_speed', 0)
+                    
+                    st.markdown(f"""
+                    <div class="tesla-metric">
+                        <h3 style="color: #00ff41; margin: 0;">WEATHER</h3>
+                        <div style="font-size: 2rem; font-weight: 700; margin: 0.5rem 0;">{temp:.1f}°F</div>
+                        <div style="color: #999;">Wind: {wind:.1f} mph</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                else:
+                    # Mobile fallback weather display
+                    st.markdown("""
+                    <div class="tesla-metric">
+                        <h3 style="color: #ffaa00; margin: 0;">WEATHER</h3>
+                        <div style="color: #999;">Loading...</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+            else:
+                # No weather service available
+                st.markdown("""
                 <div class="tesla-metric">
-                    <h3 style="color: #00ff41; margin: 0;">WEATHER</h3>
-                    <div style="font-size: 2rem; font-weight: 700; margin: 0.5rem 0;">{temp:.1f}°F</div>
-                    <div style="color: #999;">Wind: {wind:.1f} mph</div>
+                    <h3 style="color: #ff0000; margin: 0;">WEATHER</h3>
+                    <div style="color: #999;">OFFLINE</div>
                 </div>
                 """, unsafe_allow_html=True)
                 
@@ -496,12 +583,24 @@ def display_data_sources_panel():
 def main():
     """Tesla-inspired main app"""
     
-    # Initialize services
-    db_manager, weather_service, ocean_service, groq_service = init_services()
+    # Detect mobile view
+    st.session_state.mobile_view = st.session_state.get('mobile_view', False)
     
-    if not db_manager:
-        st.error("Database connection failed. Check DATABASE_URL environment variable.")
-        return
+    # Initialize services with mobile error handling
+    try:
+        db_manager, weather_service, ocean_service, groq_service = init_services()
+        
+        if not db_manager:
+            st.error("Database connection failed. Using fallback data for mobile.")
+            # Create a mock database manager for mobile fallback
+            db_manager = create_fallback_manager()
+    except Exception as e:
+        st.error(f"Service initialization failed on mobile: {e}")
+        st.info("Loading with limited functionality...")
+        db_manager = create_fallback_manager()
+        weather_service = None
+        ocean_service = None
+        groq_service = None
     
     # Tesla header
     display_tesla_header()
