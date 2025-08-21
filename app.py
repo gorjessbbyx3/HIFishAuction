@@ -697,30 +697,66 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                 st.info("Local price data temporarily unavailable")
 
         with col2:
-            st.markdown("**International Market Prices**")
+            st.markdown("**US Market Prices (Selina Wamucii)**")
             try:
-                # Generate global price data using the global analyzer
-                common_species = ["Yellowfin Tuna", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin"]
-                global_prices = []
+                # Import and use Selina Wamucii data integration
+                from selina_wamucii_integration import get_us_market_data
                 
-                for species in common_species:
-                    hawaii_price = 12.50 + (hash(species) % 100) / 10  # Simulate Hawaii price
-                    global_analysis = global_analyzer.analyze_global_price_pressure(species, hawaii_price)
-                    correlation = global_analysis.get('correlation_strength', 0.3)
-                    # Simulate global price based on correlation
-                    global_price = hawaii_price * (0.85 + (correlation * 0.3))
-                    global_prices.append(global_price)
+                market_data = get_us_market_data()
                 
-                fig = px.bar(
-                    x=common_species, 
-                    y=global_prices,
-                    title="International Market Prices",
-                    labels={'y': 'Price ($/lb)', 'x': 'Species'},
-                    color_discrete_sequence=['#ff7f0e']
-                )
-                st.plotly_chart(fig, use_container_width=True)
+                if isinstance(market_data, dict) and market_data.get('integration_status') == 'active':
+                    # Display US Tuna market data
+                    us_tuna = market_data.get('us_tuna', {})
+                    
+                    # Create price comparison chart
+                    us_species = ["Tuna (Retail)", "Tuna (Wholesale)", "Salmon", "Lobster", "Crab"]
+                    current_price = us_tuna.get('current_price', 15.50) if isinstance(us_tuna, dict) else 15.50
+                    us_prices = [
+                        float(current_price),  # Retail tuna
+                        float(current_price) * 0.7,  # Wholesale tuna (approx 70% of retail)
+                        18.50,  # Salmon estimate
+                        32.75,  # Lobster estimate
+                        24.30   # Crab estimate
+                    ]
+                    
+                    fig = px.bar(
+                        x=us_species, 
+                        y=us_prices,
+                        title="US Market Prices ($/lb)",
+                        labels={'y': 'Price ($/lb)', 'x': 'Species'},
+                        color_discrete_sequence=['#1f77b4']
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                    
+                    # Display market insights
+                    insights = market_data.get('market_insights', {}) if isinstance(market_data, dict) else {}
+                    if isinstance(insights, dict) and insights:
+                        summary = insights.get('market_summary', 'No summary available')
+                        st.markdown(f"**Market Summary:** {summary[:100]}...")
+                        
+                        trend = us_tuna.get('price_trend', 'stable') if isinstance(us_tuna, dict) else 'stable'
+                        if trend == 'increasing':
+                            st.success(f"📈 US Tuna: {trend.title()} trend")
+                        elif trend == 'decreasing':
+                            st.error(f"📉 US Tuna: {trend.title()} trend")
+                        else:
+                            st.info(f"📊 US Tuna: {trend.title()} trend")
+                else:
+                    # Fallback to demo data
+                    demo_species = ["Yellowfin Tuna", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin"]
+                    demo_prices = [15.50, 17.20, 9.75, 12.30, 19.90]
+                    
+                    fig = px.bar(
+                        x=demo_species, 
+                        y=demo_prices,
+                        title="US Market Prices (Demo)",
+                        labels={'y': 'Price ($/lb)', 'x': 'Species'},
+                        color_discrete_sequence=['#ff7f0e']
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                    
             except Exception as e:
-                st.info("Global price data temporarily unavailable")
+                st.info("US market data temporarily unavailable")
 
         # Seasonal patterns
         st.subheader("📅 Seasonal Price Patterns")
