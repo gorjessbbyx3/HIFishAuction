@@ -286,14 +286,14 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
         st.divider()
 
         # Strategic recommendation
+        st.subheader("💡 Strategic Recommendation")
+        
+        # Generate recommendation based on prediction
+        recommendation = generate_recommendation(prediction, investment_amount, current_conditions)
+
         col1, col2 = st.columns(2)
-
+        
         with col1:
-            st.subheader("💡 Strategic Recommendation")
-            
-            # Generate recommendation based on prediction
-            recommendation = generate_recommendation(prediction, investment_amount, current_conditions)
-
             if recommendation['action'] == 'buy_now':
                 st.success(f"✅ **RECOMMEND: Buy Now**")
                 st.markdown(f"🎯 **Potential savings:** {format_currency(recommendation['potential_savings'])}")
@@ -304,19 +304,8 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
                 st.info(f"🤔 **NEUTRAL: Monitor**")
                 st.markdown(f"📊 **Expected impact:** Minimal")
 
+        with col2:
             st.markdown(f"**Reasoning:** {recommendation['reasoning']}")
-
-        with col3:
-            st.subheader("🎲 Risk Assessment")
-            risk_level = calculate_risk_level(prediction, current_conditions)
-
-            if risk_level == 'low':
-                st.success("🟢 Low Risk")
-            elif risk_level == 'medium':
-                st.warning("🟡 Medium Risk")
-            else:
-                st.error("🔴 High Risk")
-
             st.markdown(f"**Market volatility:** {prediction.get('volatility', 'Normal')}")
 
         # Detailed forecast chart
@@ -660,29 +649,68 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
         st.error(f"Error loading system analytics: {str(e)}")
 
 def display_conditions_tab(weather_service, ocean_service):
-    st.header("🌊 Current Environmental Conditions")
-
-    # Weather conditions
-    st.subheader("🌤️ Weather & Storm Conditions")
+    st.header("🌊 Environmental Conditions & Risk Analysis")
 
     try:
         weather_data = weather_service.get_current_weather()
+        ocean_data = ocean_service.get_current_ocean_conditions()
+
+        # Risk Assessment Section (moved from predictions tab)
+        st.subheader("🎲 Overall Risk Assessment")
+        
+        # Create comprehensive risk assessment
+        wind_speed = weather_data.get('wind_speed', 0)
+        wave_height = weather_data.get('wave_height', 0)
+        storm_warnings = weather_data.get('storm_warnings', [])
+        
+        # Calculate overall risk level
+        from utils import get_weather_severity_level
+        severity_info = get_weather_severity_level(wind_speed, wave_height, storm_warnings)
+        
+        # Display risk level with detailed information
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            if severity_info['level'] in ['minimal', 'low']:
+                st.success("🟢 **Low Risk**")
+            elif severity_info['level'] == 'moderate':
+                st.warning("🟡 **Medium Risk**")
+            else:
+                st.error("🔴 **High Risk**")
+            
+            st.markdown(f"**Risk Score:** {severity_info['score']}/10")
+            
+        with col2:
+            st.markdown("**Risk Factors:**")
+            if severity_info['factors']:
+                for factor in severity_info['factors'][:3]:
+                    st.markdown(f"• {factor}")
+            else:
+                st.markdown("• No major risk factors")
+                
+        with col3:
+            st.markdown("**Impact Assessment:**")
+            st.markdown(f"{severity_info['description']}")
+
+        st.divider()
+
+        # Weather conditions
+        st.subheader("🌤️ Weather & Storm Conditions")
 
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            wind_speed = weather_data.get('wind_speed', 0)
             wind_color = "red" if wind_speed > 20 else "green"
             st.metric("Wind Speed", f"{wind_speed} knots", delta=None)
             if wind_speed > 20:
                 st.warning("⚠️ High winds - fishing likely disrupted")
 
         with col2:
-            wave_height = weather_data.get('wave_height', 0)
             st.metric("Wave Height", f"{wave_height} ft", delta=None)
+            if wave_height > 6:
+                st.warning("⚠️ High waves - dangerous conditions")
 
         with col3:
-            storm_warnings = weather_data.get('storm_warnings', [])
             if storm_warnings:
                 st.error(f"🌩️ {len(storm_warnings)} Active Warning(s)")
                 for warning in storm_warnings[:3]:
@@ -690,10 +718,10 @@ def display_conditions_tab(weather_service, ocean_service):
             else:
                 st.success("✅ No Storm Warnings")
 
+        st.divider()
+
         # Ocean conditions
         st.subheader("🌊 Ocean Ecosystem Conditions")
-
-        ocean_data = ocean_service.get_current_ocean_conditions()
 
         col1, col2, col3 = st.columns(3)
 
@@ -709,8 +737,138 @@ def display_conditions_tab(weather_service, ocean_service):
             current_strength = ocean_data.get('current_strength', 'Moderate')
             st.metric("Current Strength", current_strength, delta="Fish distribution")
 
+        st.divider()
+
+        # Fish Seasonal Patterns Section
+        st.subheader("🐟 Seasonal Fish Patterns")
+        
+        # Create seasonal patterns visualization
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("**Peak Season Calendar**")
+            
+            # Demo seasonal data for key species
+            seasonal_data = {
+                'Yellowfin Tuna': {'peak': 'Jun-Sep', 'low': 'Dec-Feb', 'status': 'High Season'},
+                'Bigeye Tuna': {'peak': 'Mar-Jul', 'low': 'Nov-Jan', 'status': 'Moderate Season'},
+                'Mahi-mahi': {'peak': 'Apr-Oct', 'low': 'Jan-Mar', 'status': 'Peak Season'},
+                'Opah': {'peak': 'May-Aug', 'low': 'Dec-Feb', 'status': 'Moderate Season'},
+                'Marlin': {'peak': 'Jul-Nov', 'low': 'Feb-Apr', 'status': 'High Season'}
+            }
+            
+            for species, info in seasonal_data.items():
+                if info['status'] == 'Peak Season':
+                    st.success(f"🐟 **{species}** - {info['status']}")
+                elif info['status'] == 'High Season':
+                    st.info(f"🐟 **{species}** - {info['status']}")
+                else:
+                    st.warning(f"🐟 **{species}** - {info['status']}")
+                    
+                st.caption(f"Peak: {info['peak']} | Low: {info['low']}")
+        
+        with col2:
+            st.markdown("**Seasonal Price Chart**")
+            # Create seasonal price visualization
+            import plotly.express as px
+            import pandas as pd
+            
+            months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+            
+            # Demo seasonal price data
+            tuna_prices = [14.2, 13.8, 12.9, 11.5, 10.8, 11.2, 
+                          12.5, 13.8, 15.1, 16.2, 15.8, 14.9]
+            mahi_prices = [9.5, 8.8, 8.2, 7.9, 8.4, 9.1, 
+                          9.8, 10.2, 9.6, 8.9, 8.5, 9.2]
+            
+            fig = px.line(title="Seasonal Price Patterns")
+            fig.add_scatter(x=months, y=tuna_prices, mode='lines+markers', name='Yellowfin Tuna')
+            fig.add_scatter(x=months, y=mahi_prices, mode='lines+markers', name='Mahi-mahi')
+            fig.update_layout(xaxis_title="Month", yaxis_title="Avg Price ($/lb)", height=300)
+            st.plotly_chart(fig, use_container_width=True)
+
+        st.divider()
+
+        # Global Analysis Map
+        st.subheader("🗺️ Global Fishing Conditions Analysis")
+        
+        st.markdown("**Interactive Global Ocean Conditions Map**")
+        st.info("Click on any location below to get regional fishing analysis")
+        
+        # Create an interactive map with key fishing regions
+        col1, col2 = st.columns([2, 1])
+        
+        with col1:
+            # Create a simple map using plotly
+            import plotly.graph_objects as go
+            
+            # Key fishing regions around the world
+            locations = {
+                'Hawaii': {'lat': 21.3, 'lon': -157.8, 'temp': 26.5, 'conditions': 'Good'},
+                'California': {'lat': 36.7, 'lon': -121.9, 'temp': 15.2, 'conditions': 'Moderate'},
+                'Japan': {'lat': 35.6, 'lon': 139.7, 'temp': 18.3, 'conditions': 'Good'},
+                'Peru': {'lat': -12.0, 'lon': -77.0, 'temp': 19.1, 'conditions': 'Excellent'},
+                'Mediterranean': {'lat': 36.0, 'lon': 15.0, 'temp': 22.4, 'conditions': 'Moderate'},
+                'Atlantic': {'lat': 40.0, 'lon': -30.0, 'temp': 16.8, 'conditions': 'Poor'}
+            }
+            
+            fig = go.Figure()
+            
+            for location, data in locations.items():
+                color = 'green' if data['conditions'] == 'Excellent' else \
+                       'blue' if data['conditions'] == 'Good' else \
+                       'orange' if data['conditions'] == 'Moderate' else 'red'
+                
+                fig.add_trace(go.Scattergeo(
+                    lon=[data['lon']],
+                    lat=[data['lat']],
+                    text=f"{location}<br>Temp: {data['temp']}°C<br>Status: {data['conditions']}",
+                    mode='markers',
+                    marker=dict(size=15, color=color),
+                    name=location
+                ))
+            
+            fig.update_layout(
+                title="Global Fishing Conditions",
+                geo=dict(
+                    projection_type='natural earth',
+                    showland=True,
+                    landcolor='rgb(243, 243, 243)',
+                    coastlinecolor='rgb(204, 204, 204)',
+                ),
+                height=400
+            )
+            
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with col2:
+            st.markdown("**Regional Analysis**")
+            
+            selected_region = st.selectbox(
+                "Select a region for detailed analysis:",
+                list(locations.keys())
+            )
+            
+            if selected_region:
+                region_data = locations[selected_region]
+                st.markdown(f"**{selected_region}**")
+                st.metric("Sea Temperature", f"{region_data['temp']}°C")
+                st.metric("Fishing Conditions", region_data['conditions'])
+                
+                # Simulate region-specific analysis
+                if region_data['conditions'] == 'Excellent':
+                    st.success("Optimal fishing conditions with high catch potential")
+                elif region_data['conditions'] == 'Good':
+                    st.info("Favorable conditions for most fishing operations")
+                elif region_data['conditions'] == 'Moderate':
+                    st.warning("Mixed conditions - some species may be affected")
+                else:
+                    st.error("Challenging conditions - fishing disrupted")
+
         # Environmental impact on fishing
-        st.subheader("🎣 Fishing Condition Assessment")
+        st.divider()
+        st.subheader("🎣 Overall Fishing Condition Assessment")
 
         fishing_conditions = assess_fishing_conditions(weather_data, ocean_data)
 
