@@ -1531,8 +1531,6 @@ def display_conditions_tab(weather_service, ocean_service, web_search_service): 
     except Exception as e:
         st.error(f"Error loading environmental conditions: {str(e)}")
 
-# Old display_historical_tab function removed - functionality moved to display_system_analytics_tab
-
 def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, longline_data):
     st.header("🔗 Data Sources & Integration Status")
 
