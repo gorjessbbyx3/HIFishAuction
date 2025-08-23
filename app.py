@@ -1889,7 +1889,7 @@ def display_data_status_banner(data_manager, weather_service, ocean_service):
                 st.caption("Limited data available")
             else:
                 st.success("✅ Ocean Data")
-                st.caption("Satellite data active") data active")
+                st.caption("Satellite data active")
         except:
             st.warning("⚠️ Ocean Data")
             st.caption("Connection issues")
