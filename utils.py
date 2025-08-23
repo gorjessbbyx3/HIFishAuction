@@ -302,7 +302,105 @@ def validate_environmental_data(data: Dict) -> Dict[str, Any]:
         'quality_color': quality_color,
         'issues': issues,
         'warnings': warnings,
-        'total_problems': len(issues) + len(warnings)
+        'total_issues': len(issues) + len(warnings)
+    }
+
+def format_currency(amount):
+    """Format currency with proper symbols"""
+    if amount >= 1000000:
+        return f"${amount/1000000:.1f}M"
+    elif amount >= 1000:
+        return f"${amount/1000:.1f}K"
+    else:
+        return f"${amount:.2f}"
+
+def get_confidence_color(confidence):
+    """Get color code for confidence level"""
+    if confidence >= 0.8:
+        return "#10b981"  # Green
+    elif confidence >= 0.6:
+        return "#f59e0b"  # Yellow
+    else:
+        return "#ef4444"  # Red
+
+def get_recommendation_icon(action):
+    """Get icon for recommendation action"""
+    icons = {
+        'buy_now': '✅',
+        'wait': '⏳',
+        'monitor': '📊',
+        'sell': '💰'
+    }
+    return icons.get(action, '📊')
+
+def get_weather_severity_level(wind_speed, wave_height, storm_warnings):
+    """Calculate weather severity level and risk factors"""
+    risk_score = 0
+    factors = []
+    
+    # Wind speed assessment
+    if wind_speed > 35:
+        risk_score += 4
+        factors.append(f"Dangerous winds ({wind_speed} knots)")
+        level = "severe"
+    elif wind_speed > 25:
+        risk_score += 3
+        factors.append(f"High winds ({wind_speed} knots)")
+        level = "high"
+    elif wind_speed > 15:
+        risk_score += 2
+        factors.append(f"Moderate winds ({wind_speed} knots)")
+        level = "moderate"
+    elif wind_speed > 10:
+        risk_score += 1
+        factors.append(f"Light winds ({wind_speed} knots)")
+        level = "low"
+    else:
+        factors.append(f"Calm winds ({wind_speed} knots)")
+        level = "minimal"
+    
+    # Wave height assessment
+    if wave_height > 12:
+        risk_score += 4
+        factors.append(f"Dangerous waves ({wave_height} ft)")
+    elif wave_height > 8:
+        risk_score += 3
+        factors.append(f"High waves ({wave_height} ft)")
+    elif wave_height > 5:
+        risk_score += 2
+        factors.append(f"Moderate waves ({wave_height} ft)")
+    elif wave_height > 3:
+        risk_score += 1
+        factors.append(f"Light waves ({wave_height} ft)")
+    
+    # Storm warnings
+    if storm_warnings:
+        risk_score += 3
+        factors.extend([f"Active warning: {warning}" for warning in storm_warnings[:2]])
+    
+    # Determine overall level based on highest individual risk
+    if risk_score >= 7:
+        level = "severe"
+        description = "Extremely dangerous conditions - all fishing operations should cease"
+    elif risk_score >= 5:
+        level = "high"
+        description = "High risk conditions - experienced operators only with extreme caution"
+    elif risk_score >= 3:
+        level = "moderate"
+        description = "Moderate risk - standard safety precautions required"
+    elif risk_score >= 1:
+        level = "low"
+        description = "Low risk - normal fishing operations with basic precautions"
+    else:
+        level = "minimal"
+        description = "Optimal conditions for fishing operations"
+    
+    return {
+        'level': level,
+        'score': min(risk_score, 10),
+        'factors': factors,
+        'description': description
+    }problems': len(issues) + len(warnings)
     }
 
 def calculate_market_volatility(price_history: List[float], window: int = 7) -> Dict[str, float]:
