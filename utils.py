@@ -35,7 +35,7 @@ def get_recommendation_icon(recommendation: str) -> str:
 def get_species_emoji(species: str) -> str:
     """Get emoji representation for fish species"""
     species_lower = species.lower()
-    
+
     if 'tuna' in species_lower or 'ahi' in species_lower:
         return '🐟'
     elif 'mahi' in species_lower:
@@ -62,7 +62,7 @@ def format_percentage(value: float, include_sign: bool = True) -> str:
     """Format percentage value"""
     if value is None:
         return "0.0%"
-    
+
     sign = "+" if value > 0 and include_sign else ""
     return f"{sign}{value:.1f}%"
 
@@ -70,19 +70,19 @@ def calculate_potential_savings(investment_amount: float, price_change_percent: 
     """Calculate potential savings from price change"""
     if investment_amount <= 0 or price_change_percent == 0:
         return 0.0
-    
+
     return investment_amount * (abs(price_change_percent) / 100)
 
 def get_weather_severity_level(wind_speed: float, wave_height: float, storm_warnings: List[str]) -> Dict[str, Any]:
     """Determine weather severity level and description"""
     severity_score = 0
     factors = []
-    
+
     # Storm warnings impact
     if storm_warnings:
         severity_score += len(storm_warnings) * 3
         factors.append(f"{len(storm_warnings)} storm warning(s)")
-    
+
     # Wind impact
     if wind_speed > 30:
         severity_score += 4
@@ -96,7 +96,7 @@ def get_weather_severity_level(wind_speed: float, wave_height: float, storm_warn
     elif wind_speed > 15:
         severity_score += 1
         factors.append(f"moderate winds ({wind_speed:.1f} knots)")
-    
+
     # Wave impact
     if wave_height > 12:
         severity_score += 4
@@ -110,7 +110,7 @@ def get_weather_severity_level(wind_speed: float, wave_height: float, storm_warn
     elif wave_height > 4:
         severity_score += 1
         factors.append(f"moderate waves ({wave_height:.1f} ft)")
-    
+
     # Determine severity level
     if severity_score >= 8:
         level = "extreme"
@@ -136,7 +136,7 @@ def get_weather_severity_level(wind_speed: float, wave_height: float, storm_warn
         level = "minimal"
         color = "#28a745"  # Green
         description = "Good weather conditions - optimal for fishing"
-    
+
     return {
         'level': level,
         'score': severity_score,
@@ -148,7 +148,7 @@ def get_weather_severity_level(wind_speed: float, wave_height: float, storm_warn
 def calculate_fishing_productivity_index(sst: float, chlorophyll: float, wind_speed: float, 
                                        species: str = "yellowfin_tuna") -> Dict[str, Any]:
     """Calculate fishing productivity index based on environmental conditions"""
-    
+
     # Species-specific optimal ranges
     species_preferences = {
         "yellowfin_tuna": {"sst_range": [24, 28], "wind_tolerance": 20},
@@ -157,12 +157,12 @@ def calculate_fishing_productivity_index(sst: float, chlorophyll: float, wind_sp
         "opah": {"sst_range": [20, 26], "wind_tolerance": 15},
         "marlin": {"sst_range": [25, 29], "wind_tolerance": 22}
     }
-    
+
     preferences = species_preferences.get(species, species_preferences["yellowfin_tuna"])
-    
+
     productivity_score = 0
     factors = []
-    
+
     # Temperature score (40% weight)
     sst_range = preferences["sst_range"]
     if sst_range[0] <= sst <= sst_range[1]:
@@ -174,9 +174,9 @@ def calculate_fishing_productivity_index(sst: float, chlorophyll: float, wind_sp
     else:
         temp_score = 10
         factors.append(f"suboptimal temperature ({sst:.1f}°C)")
-    
+
     productivity_score += temp_score
-    
+
     # Food availability score (30% weight)
     if chlorophyll > 0.25:
         food_score = 30
@@ -190,9 +190,9 @@ def calculate_fishing_productivity_index(sst: float, chlorophyll: float, wind_sp
     else:
         food_score = 5
         factors.append(f"low food availability ({chlorophyll:.3f} mg/m³)")
-    
+
     productivity_score += food_score
-    
+
     # Weather impact score (30% weight)
     wind_tolerance = preferences["wind_tolerance"]
     if wind_speed <= wind_tolerance * 0.7:
@@ -207,12 +207,12 @@ def calculate_fishing_productivity_index(sst: float, chlorophyll: float, wind_sp
     else:
         weather_score = 0
         factors.append(f"unfishable conditions ({wind_speed:.1f} knots)")
-    
+
     productivity_score += weather_score
-    
+
     # Normalize to 0-100 scale
     productivity_score = min(max(productivity_score, 0), 100)
-    
+
     # Determine productivity level
     if productivity_score >= 80:
         level = "excellent"
@@ -234,7 +234,7 @@ def calculate_fishing_productivity_index(sst: float, chlorophyll: float, wind_sp
         level = "very_poor"
         color = "#dc3545"
         description = "Very poor fishing conditions - minimal catch expected"
-    
+
     return {
         'score': productivity_score,
         'level': level,
@@ -337,7 +337,7 @@ def get_weather_severity_level(wind_speed, wave_height, storm_warnings):
     """Calculate weather severity level and risk factors"""
     risk_score = 0
     factors = []
-    
+
     # Wind speed assessment
     if wind_speed > 35:
         risk_score += 4
@@ -358,7 +358,7 @@ def get_weather_severity_level(wind_speed, wave_height, storm_warnings):
     else:
         factors.append(f"Calm winds ({wind_speed} knots)")
         level = "minimal"
-    
+
     # Wave height assessment
     if wave_height > 12:
         risk_score += 4
@@ -372,12 +372,12 @@ def get_weather_severity_level(wind_speed, wave_height, storm_warnings):
     elif wave_height > 3:
         risk_score += 1
         factors.append(f"Light waves ({wave_height} ft)")
-    
+
     # Storm warnings
     if storm_warnings:
         risk_score += 3
         factors.extend([f"Active warning: {warning}" for warning in storm_warnings[:2]])
-    
+
     # Determine overall level based on highest individual risk
     if risk_score >= 7:
         level = "severe"
@@ -394,7 +394,7 @@ def get_weather_severity_level(wind_speed, wave_height, storm_warnings):
     else:
         level = "minimal"
         description = "Optimal conditions for fishing operations"
-    
+
     return {
         'level': level,
         'score': min(risk_score, 10),
@@ -406,22 +406,22 @@ def calculate_market_volatility(price_history: List[float], window: int = 7) -> 
     """Calculate market volatility metrics"""
     if len(price_history) < 2:
         return {'volatility': 0.0, 'volatility_percent': 0.0, 'trend': 'stable'}
-    
+
     # Convert to numpy array for calculations
     prices = np.array(price_history)
-    
+
     # Calculate returns
     returns = np.diff(prices) / prices[:-1]
-    
+
     # Calculate volatility (standard deviation of returns)
     volatility = np.std(returns) if len(returns) > 1 else 0.0
     volatility_percent = volatility * 100
-    
+
     # Calculate trend
     if len(prices) >= window:
         recent_avg = np.mean(prices[-window:])
         earlier_avg = np.mean(prices[-window*2:-window]) if len(prices) >= window*2 else np.mean(prices[:-window])
-        
+
         if recent_avg > earlier_avg * 1.02:
             trend = 'increasing'
         elif recent_avg < earlier_avg * 0.98:
@@ -430,7 +430,7 @@ def calculate_market_volatility(price_history: List[float], window: int = 7) -> 
             trend = 'stable'
     else:
         trend = 'insufficient_data'
-    
+
     return {
         'volatility': round(volatility, 4),
         'volatility_percent': round(volatility_percent, 2),
@@ -449,10 +449,10 @@ def format_time_ago(timestamp: str) -> str:
             dt = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
         else:
             dt = timestamp
-        
+
         now = datetime.now()
         diff = now - dt.replace(tzinfo=None)
-        
+
         if diff.days > 0:
             return f"{diff.days} day{'s' if diff.days != 1 else ''} ago"
         elif diff.seconds > 3600:
@@ -470,12 +470,12 @@ def generate_summary_statistics(data: pd.DataFrame, target_column: str) -> Dict[
     """Generate summary statistics for a dataset"""
     if data.empty or target_column not in data.columns:
         return {}
-    
+
     series = data[target_column].dropna()
-    
+
     if len(series) == 0:
         return {}
-    
+
     return {
         'count': len(series),
         'mean': round(float(series.mean()), 3),
@@ -493,13 +493,13 @@ def clean_species_name(species: str) -> str:
     """Clean and standardize species name for display"""
     if not species:
         return "Unknown Species"
-    
+
     # Replace underscores with spaces
     cleaned = species.replace('_', ' ')
-    
+
     # Title case
     cleaned = cleaned.title()
-    
+
     # Special cases for fish names
     replacements = {
         'Yellowfin Tuna': 'Yellowfin Tuna (Ahi)',
@@ -508,26 +508,26 @@ def clean_species_name(species: str) -> str:
         'Opah': 'Opah (Moonfish)',
         'Marlin': 'Blue Marlin'
     }
-    
+
     return replacements.get(cleaned, cleaned)
 
 def calculate_confidence_interval(predictions: List[float], confidence_level: float = 0.95) -> Dict[str, float]:
     """Calculate confidence interval for predictions"""
     if len(predictions) < 2:
         return {'lower': 0, 'upper': 0, 'width': 0}
-    
+
     predictions_array = np.array(predictions)
     mean = np.mean(predictions_array)
     std = np.std(predictions_array, ddof=1)
-    
+
     # Calculate confidence interval
     from scipy import stats
     alpha = 1 - confidence_level
     degrees_freedom = len(predictions) - 1
     t_score = stats.t.ppf(1 - alpha/2, degrees_freedom)
-    
+
     margin_of_error = t_score * (std / np.sqrt(len(predictions)))
-    
+
     return {
         'lower': round(mean - margin_of_error, 3),
         'upper': round(mean + margin_of_error, 3),
@@ -540,7 +540,7 @@ def get_seasonal_context(date: str, species: str) -> Dict[str, Any]:
     try:
         target_date = datetime.strptime(date, '%Y-%m-%d')
         month = target_date.month
-        
+
         # Seasonal periods for Hawaii
         seasons = {
             'winter': [12, 1, 2],
@@ -548,9 +548,9 @@ def get_seasonal_context(date: str, species: str) -> Dict[str, Any]:
             'summer': [6, 7, 8],
             'fall': [9, 10, 11]
         }
-        
+
         current_season = next((season for season, months in seasons.items() if month in months), 'unknown')
-        
+
         # Species-specific seasonal information
         species_seasons = {
             'yellowfin_tuna': {
@@ -579,9 +579,9 @@ def get_seasonal_context(date: str, species: str) -> Dict[str, Any]:
                 'description': 'Blue marlin are most active during warm summer months.'
             }
         }
-        
+
         species_info = species_seasons.get(species, {})
-        
+
         return {
             'current_season': current_season,
             'month': month,
@@ -591,7 +591,7 @@ def get_seasonal_context(date: str, species: str) -> Dict[str, Any]:
             'is_peak_season': current_season in species_info.get('peak', ''),
             'is_low_season': current_season in species_info.get('low', '')
         }
-        
+
     except Exception as e:
         return {
             'current_season': 'unknown',

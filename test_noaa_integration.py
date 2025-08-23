@@ -43,4 +43,4 @@ def test_noaa_integrations():
     print("- Contact NOAA for access to confidential auction data")
 
 if __name__ == "__main__":
-    test_noaa_integrations()
+    test_noaa_integrations()t_noaa_integrations()
