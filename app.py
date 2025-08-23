@@ -10,6 +10,7 @@ from data_manager import DataManager
 from prediction_model import PredictionModel
 from weather_service import WeatherService
 from ocean_service import OceanService
+from utils import format_currency, get_confidence_color, get_recommendation_icon, get_weather_severity_level
 from groq_service import GroqService
 from pacific_ecosystem_data import PacificEcosystemDataIntegration
 from global_market_analyzer import GlobalMarketAnalyzer

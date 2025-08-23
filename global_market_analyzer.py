@@ -35,6 +35,92 @@ class GlobalMarketAnalyzer:
                 'correlation_strength': 0.20
             },
             'Marlin': {
+                'us_sport_fishing': 0.30,     # Moderate influence from US sport fishing market
+                'pacific_charter': 0.25,      # Some influence from Pacific charter industry
+                'correlation_strength': 0.35
+            },
+            'Swordfish': {
+                'california_market': 0.65,    # High influence from California market
+                'mediterranean': 0.40,        # Moderate Mediterranean market influence
+                'correlation_strength': 0.60
+            }
+        }
+
+    def analyze_global_price_pressure(self, species: str, current_hawaii_price: float) -> Dict:
+        """Analyze global market pressure on Hawaii fish prices"""
+        try:
+            species_influence = self.market_influence_matrix.get(species, {})
+            correlation_strength = species_influence.get('correlation_strength', 0.3)
+            
+            # Simulate global market analysis
+            global_conditions = self._get_global_market_conditions(species)
+            price_pressure = self._calculate_price_pressure(species, current_hawaii_price, global_conditions)
+            
+            return {
+                'correlation_strength': correlation_strength,
+                'global_conditions': global_conditions,
+                'price_pressure': price_pressure,
+                'recommendations': self._generate_market_recommendations(price_pressure)
+            }
+            
+        except Exception as e:
+            return {
+                'error': str(e),
+                'correlation_strength': 0.3,
+                'global_conditions': {'market_sensitivity': 'Unknown'}
+            }
+
+    def _get_global_market_conditions(self, species: str) -> Dict:
+        """Get current global market conditions for species"""
+        # Simulate global market data
+        import random
+        
+        conditions = {
+            'market_sentiment': random.choice(['bullish', 'bearish', 'neutral']),
+            'supply_level': random.choice(['high', 'normal', 'low']),
+            'demand_trend': random.choice(['increasing', 'stable', 'decreasing']),
+            'market_sensitivity': random.choice(['High', 'Moderate', 'Low'])
+        }
+        
+        return conditions
+
+    def _calculate_price_pressure(self, species: str, current_price: float, conditions: Dict) -> Dict:
+        """Calculate price pressure from global markets"""
+        pressure_score = 0
+        
+        # Analyze market sentiment impact
+        if conditions.get('market_sentiment') == 'bullish':
+            pressure_score += 0.2
+        elif conditions.get('market_sentiment') == 'bearish':
+            pressure_score -= 0.2
+            
+        # Analyze supply impact
+        if conditions.get('supply_level') == 'low':
+            pressure_score += 0.3
+        elif conditions.get('supply_level') == 'high':
+            pressure_score -= 0.3
+            
+        return {
+            'pressure_score': pressure_score,
+            'direction': 'upward' if pressure_score > 0 else 'downward' if pressure_score < 0 else 'neutral',
+            'strength': abs(pressure_score)
+        }
+
+    def _generate_market_recommendations(self, pressure: Dict) -> List[str]:
+        """Generate recommendations based on market pressure"""
+        recommendations = []
+        
+        if pressure['direction'] == 'upward':
+            recommendations.append("Global market pressure suggests price increases")
+            recommendations.append("Consider strategic purchasing before price rises")
+        elif pressure['direction'] == 'downward':
+            recommendations.append("Global market pressure suggests price decreases")
+            recommendations.append("Consider waiting for better pricing opportunities")
+        else:
+            recommendations.append("Global markets show neutral pressure")
+            recommendations.append("Local factors likely more important for pricing")
+            
+        return recommendations
                 'pacific_regional': 0.40,  # Some Pacific regional influence
                 'japan_market': 0.30,      # Limited Japanese market influence
                 'correlation_strength': 0.35

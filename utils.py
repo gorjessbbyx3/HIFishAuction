@@ -400,7 +400,6 @@ def get_weather_severity_level(wind_speed, wave_height, storm_warnings):
         'score': min(risk_score, 10),
         'factors': factors,
         'description': description
-    }problems': len(issues) + len(warnings)
     }
 
 def calculate_market_volatility(price_history: List[float], window: int = 7) -> Dict[str, float]:

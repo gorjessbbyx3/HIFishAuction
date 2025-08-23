@@ -1,4 +1,3 @@
-
 import requests
 import pandas as pd
 import json
@@ -8,10 +7,11 @@ import sqlite3
 import re
 from bs4 import BeautifulSoup
 import time
+import os
 
 class HistoricalDataFinder:
     """Comprehensive finder for Hawaii fish auction historical data sources"""
-    
+
     def __init__(self):
         self.data_sources = {
             'feat_hawaii_trends': {
@@ -45,19 +45,19 @@ class HistoricalDataFinder:
                 'data_types': ['various federal datasets', 'downloadable CSV files']
             }
         }
-        
+
         self.db_path = "fish_auction.db"
-        
+
     def search_all_sources(self) -> Dict:
         """Search all known data sources for available historical data"""
         results = {}
-        
+
         print("🔍 Searching for Hawaii fish auction historical data sources...")
         print("=" * 60)
-        
+
         for source_name, source_info in self.data_sources.items():
             print(f"\n📊 Checking {source_name}...")
-            
+
             try:
                 if source_name == 'feat_hawaii_trends':
                     results[source_name] = self._check_feat_hawaii_trends()
@@ -65,39 +65,39 @@ class HistoricalDataFinder:
                     results[source_name] = self._search_data_gov_fisheries()
                 elif source_name == 'wpacfin_data':
                     results[source_name] = self._check_wpacfin_data()
+                elif source_name == 'noaa_inport_6349':
+                    results[source_name] = self._check_noaa_inport_6349()
+                elif source_name == 'pacific_fishery_data':
+                    results[source_name] = self._check_pacific_fishery_data()
+                elif source_name == 'hawaii_catch_statistics':
+                    results[source_name] = self._check_hawaii_catch_statistics()
                 else:
                     results[source_name] = self._check_generic_source(source_info)
-                    
+
                 # Add status indicator
-                if results[source_name].get('accessible', False):
-                    print(f"   ✅ Accessible - {results[source_name].get('data_files', 0)} potential files found")
+                if results[source_name].get('status') in ['Accessible', 'Available', 'Searchable']:
+                    print(f"   ✅ Accessible - {results[source_name].get('data_types', ['N/A'])} found")
                 else:
-                    print(f"   ⚠️  Limited access - manual review needed")
-                    
+                    print(f"   ⚠️  Limited access or error - {results[source_name].get('status', 'Unknown')}")
+
             except Exception as e:
                 results[source_name] = {
-                    'status': 'Error',
+                    'status': 'Error during check',
                     'error': str(e),
                     'accessible': False
                 }
-                print(f"   ❌ Error accessing source")
-        
+                print(f"   ❌ Error accessing source during check")
+
         return results
-    
+
     def _check_feat_hawaii_trends(self) -> Dict:
         """Check FEAT Hawaii trends for downloadable data"""
         try:
-            # FEAT system may have API endpoints or downloadable reports
-            base_url = "https://apps-pifsc.fisheries.noaa.gov/FEAT"
-            
-            # Try to access the main FEAT page first
-            response = requests.get(f"{base_url}/#/", timeout=15)
-            
+            response = requests.get(self.data_sources['feat_hawaii_trends']['url'], timeout=15)
+
             if response.status_code == 200:
-                # Look for data export capabilities
                 content = response.text
-                
-                # Search for download links or API endpoints
+
                 api_patterns = [
                     r'/api/[^"\']+',
                     r'/data/[^"\']+',
@@ -105,12 +105,12 @@ class HistoricalDataFinder:
                     r'\.csv[^"\']*',
                     r'\.xlsx?[^"\']*'
                 ]
-                
+
                 potential_endpoints = []
                 for pattern in api_patterns:
                     matches = re.findall(pattern, content, re.IGNORECASE)
                     potential_endpoints.extend(matches)
-                
+
                 return {
                     'status': 'Accessible',
                     'accessible': True,
@@ -136,42 +136,39 @@ class HistoricalDataFinder:
                     'accessible': False,
                     'message': f'HTTP {response.status_code} - may require authentication'
                 }
-                
+
         except Exception as e:
             return {
                 'status': 'Connection Failed',
                 'accessible': False,
                 'error': str(e)
             }
-    
+
     def _search_data_gov_fisheries(self) -> Dict:
         """Search Data.gov for Hawaii fisheries datasets"""
         try:
             search_url = "https://catalog.data.gov/api/3/action/package_search"
-            
-            # Search for Hawaii fisheries datasets
             search_queries = [
                 "hawaii fish auction",
                 "hawaii commercial fishing",
                 "pacific islands fisheries",
                 "honolulu fish market"
             ]
-            
             found_datasets = []
-            
+
             for query in search_queries:
                 params = {
                     "q": query,
                     "fq": "organization:noaa-gov",
                     "rows": 50
                 }
-                
+
                 response = requests.get(search_url, params=params, timeout=30)
-                
+
                 if response.status_code == 200:
                     data = response.json()
                     datasets = data.get('result', {}).get('results', [])
-                    
+
                     for dataset in datasets:
                         title = dataset.get('title', '').lower()
                         if any(term in title for term in ['hawaii', 'pacific', 'auction', 'price']):
@@ -182,7 +179,7 @@ class HistoricalDataFinder:
                                 'resources': len(dataset.get('resources', [])),
                                 'url': f"https://catalog.data.gov/dataset/{dataset.get('id')}"
                             })
-            
+
             return {
                 'status': 'Searchable',
                 'accessible': True,
@@ -195,36 +192,35 @@ class HistoricalDataFinder:
                     'Check data quality and format compatibility'
                 ]
             }
-            
+
         except Exception as e:
             return {
                 'status': 'Search Failed',
                 'accessible': False,
                 'error': str(e)
             }
-    
+
     def _check_wpacfin_data(self) -> Dict:
         """Check Western Pacific Fishery Information Network for data"""
         try:
-            response = requests.get("http://www.wpacfin.org/", timeout=15)
-            
+            response = requests.get(self.data_sources['wpacfin_data']['url'], timeout=15)
+
             if response.status_code == 200:
                 content = response.text
                 soup = BeautifulSoup(content, 'html.parser')
-                
-                # Look for data links
+
                 data_links = []
                 for link in soup.find_all('a', href=True):
                     href = link['href']
                     text = link.get_text().lower()
-                    
+
                     if any(term in text for term in ['data', 'download', 'report', 'statistics']):
                         if any(term in text for term in ['hawaii', 'commercial', 'price']):
                             data_links.append({
                                 'text': link.get_text().strip(),
                                 'url': href if href.startswith('http') else f"http://www.wpacfin.org/{href}"
                             })
-                
+
                 return {
                     'status': 'Accessible',
                     'accessible': True,
@@ -243,35 +239,130 @@ class HistoricalDataFinder:
                     'accessible': False,
                     'status_code': response.status_code
                 }
-                
+
         except Exception as e:
             return {
                 'status': 'Error',
                 'accessible': False,
                 'error': str(e)
             }
-    
+
+    def _check_noaa_inport_6349(self) -> Dict:
+        """Check NOAA INPORT item 6349 for data"""
+        try:
+            response = requests.get(self.data_sources['noaa_inport_6349']['url'], timeout=15)
+            if response.status_code == 200:
+                return {
+                    'status': 'Accessible',
+                    'accessible': True,
+                    'data_types': ['retail prices', 'market monitoring', 'species pricing'],
+                    'note': 'Honolulu Retail Monitoring Fish Price Data Collection (2016)'
+                }
+            else:
+                return {
+                    'status': 'Connection Issue',
+                    'accessible': False,
+                    'status_code': response.status_code
+                }
+        except Exception as e:
+            return {
+                'status': 'Error',
+                'accessible': False,
+                'error': str(e)
+            }
+
+    def _check_pacific_fishery_data(self) -> Dict:
+        """Check Pacific Islands commercial fishery data"""
+        try:
+            response = requests.get(self.data_sources['pacific_fishery_data']['url'], timeout=15)
+            if response.status_code == 200:
+                content = response.text
+                soup = BeautifulSoup(content, 'html.parser')
+                data_links = []
+                for link in soup.find_all('a', href=True):
+                    href = link['href']
+                    text = link.get_text().lower()
+                    if any(term in text for term in ['data', 'statistics', 'download']):
+                        data_links.append({
+                            'text': link.get_text().strip(),
+                            'url': href if href.startswith('http') else f"https://www.fisheries.noaa.gov/{href}"
+                        })
+                return {
+                    'status': 'Accessible',
+                    'accessible': True,
+                    'data_links': data_links,
+                    'data_types': ['landing statistics', 'catch data', 'fleet reports'],
+                    'note': 'Pacific Islands commercial fishery statistics'
+                }
+            else:
+                return {
+                    'status': 'Connection Issue',
+                    'accessible': False,
+                    'status_code': response.status_code
+                }
+        except Exception as e:
+            return {
+                'status': 'Error',
+                'accessible': False,
+                'error': str(e)
+            }
+
+    def _check_hawaii_catch_statistics(self) -> Dict:
+        """Check Hawaii DLNR catch statistics"""
+        try:
+            response = requests.get(self.data_sources['hawaii_catch_statistics']['url'], timeout=15)
+            if response.status_code == 200:
+                content = response.text
+                soup = BeautifulSoup(content, 'html.parser')
+                data_links = []
+                for link in soup.find_all('a', href=True):
+                    href = link['href']
+                    text = link.get_text().lower()
+                    if any(term in text for term in ['data', 'statistics', 'catch', 'reports']):
+                        data_links.append({
+                            'text': link.get_text().strip(),
+                            'url': href if href.startswith('http') else f"https://dlnr.hawaii.gov/dar/{href}"
+                        })
+                return {
+                    'status': 'Accessible',
+                    'accessible': True,
+                    'data_links': data_links,
+                    'data_types': ['state commercial data', 'local fishing reports'],
+                    'note': 'Hawaii Department of Land and Natural Resources catch data'
+                }
+            else:
+                return {
+                    'status': 'Connection Issue',
+                    'accessible': False,
+                    'status_code': response.status_code
+                }
+        except Exception as e:
+            return {
+                'status': 'Error',
+                'accessible': False,
+                'error': str(e)
+            }
+
     def _check_generic_source(self, source_info: Dict) -> Dict:
         """Check a generic data source for accessibility"""
         try:
             response = requests.get(source_info['url'], timeout=15)
-            
+
             if response.status_code == 200:
                 content = response.text
-                
-                # Look for download patterns
+
                 download_patterns = [
                     r'href="([^"]*\.csv[^"]*)"',
                     r'href="([^"]*\.xlsx?[^"]*)"',
                     r'href="([^"]*download[^"]*)"',
                     r'href="([^"]*data[^"]*)"'
                 ]
-                
+
                 potential_files = []
                 for pattern in download_patterns:
                     matches = re.findall(pattern, content, re.IGNORECASE)
                     potential_files.extend(matches)
-                
+
                 return {
                     'status': 'Accessible',
                     'accessible': True,
@@ -287,7 +378,7 @@ class HistoricalDataFinder:
                     'status_code': response.status_code,
                     'url': source_info['url']
                 }
-                
+
         except Exception as e:
             return {
                 'status': 'Connection Failed',
@@ -295,33 +386,29 @@ class HistoricalDataFinder:
                 'error': str(e),
                 'url': source_info['url']
             }
-    
+
     def download_available_datasets(self, max_files: int = 5) -> List[Dict]:
         """Attempt to download available datasets"""
         downloaded_files = []
-        
-        # Search for downloadable data first
+
         search_results = self.search_all_sources()
-        
+
         print(f"\n📥 Attempting to download up to {max_files} datasets...")
-        
-        # Focus on Data.gov results first (most likely to have direct downloads)
+
         data_gov_results = search_results.get('data_gov_fisheries', {})
         datasets = data_gov_results.get('datasets', [])
-        
+
         for i, dataset in enumerate(datasets[:max_files]):
             try:
                 print(f"\n  Downloading dataset {i+1}: {dataset['title'][:50]}...")
-                
-                # Get dataset details
+
                 dataset_url = f"https://catalog.data.gov/api/3/action/package_show?id={dataset['id']}"
                 response = requests.get(dataset_url, timeout=30)
-                
+
                 if response.status_code == 200:
                     package_data = response.json()
                     resources = package_data.get('result', {}).get('resources', [])
-                    
-                    # Look for CSV resources
+
                     for resource in resources:
                         if resource.get('format', '').upper() in ['CSV', 'XLSX', 'XLS']:
                             file_url = resource.get('url')
@@ -330,38 +417,34 @@ class HistoricalDataFinder:
                                 if downloaded_file:
                                     downloaded_files.append(downloaded_file)
                                     break
-            
+
             except Exception as e:
                 print(f"    ❌ Error downloading {dataset['title']}: {str(e)}")
                 continue
-        
+
         return downloaded_files
-    
+
     def _download_file(self, url: str, dataset_title: str, file_format: str) -> Optional[Dict]:
         """Download a single data file"""
         try:
             response = requests.get(url, timeout=60)
-            
+
             if response.status_code == 200:
-                # Create filename
                 safe_title = re.sub(r'[^a-zA-Z0-9_-]', '_', dataset_title[:30])
                 filename = f"data/historical_{safe_title}_{datetime.now().strftime('%Y%m%d')}.{file_format.lower()}"
-                
-                # Save file
-                import os
+
                 os.makedirs("data", exist_ok=True)
-                
+
                 with open(filename, 'wb') as f:
                     f.write(response.content)
-                
-                # Try to preview the data
+
                 preview = self._preview_data_file(filename, file_format)
-                
+
                 print(f"    ✅ Downloaded: {filename}")
                 if preview:
                     print(f"    📊 Preview: {preview['rows']} rows, {preview['columns']} columns")
                     print(f"    🔤 Columns: {', '.join(preview['column_names'][:5])}...")
-                
+
                 return {
                     'filename': filename,
                     'title': dataset_title,
@@ -373,11 +456,11 @@ class HistoricalDataFinder:
             else:
                 print(f"    ❌ HTTP {response.status_code} downloading {url}")
                 return None
-                
+
         except Exception as e:
             print(f"    ❌ Error downloading {url}: {str(e)}")
             return None
-    
+
     def _preview_data_file(self, filename: str, file_format: str) -> Optional[Dict]:
         """Preview a downloaded data file"""
         try:
@@ -387,21 +470,21 @@ class HistoricalDataFinder:
                 df = pd.read_excel(filename, nrows=10)
             else:
                 return None
-            
+
             return {
                 'rows': len(df),
                 'columns': len(df.columns),
                 'column_names': list(df.columns),
                 'sample_data': df.head(3).to_dict('records')
             }
-            
+
         except Exception as e:
             return {'error': str(e)}
-    
+
     def generate_data_source_report(self) -> str:
         """Generate comprehensive report of available data sources"""
         search_results = self.search_all_sources()
-        
+
         report = [
             "🎯 HAWAII FISH AUCTION HISTORICAL DATA SOURCE REPORT",
             "=" * 65,
@@ -410,34 +493,34 @@ class HistoricalDataFinder:
             f"Purpose: Find real historical data to replace synthetic demo data",
             ""
         ]
-        
-        # Accessible sources
-        accessible_sources = [(name, results) for name, results in search_results.items() 
-                            if results.get('accessible', False)]
-        
+
+        accessible_sources = [(name, results) for name, results in search_results.items()
+                            if results.get('status') in ['Accessible', 'Available', 'Searchable']]
+
         if accessible_sources:
             report.extend([
                 "✅ ACCESSIBLE DATA SOURCES:",
                 ""
             ])
-            
+
             for source_name, results in accessible_sources:
                 report.append(f"🔗 {source_name.upper().replace('_', ' ')}")
                 report.append(f"   Status: {results['status']}")
-                
+
                 if 'datasets_found' in results:
                     report.append(f"   Datasets: {results['datasets_found']} found")
                 if 'potential_endpoints' in results:
                     report.append(f"   Endpoints: {len(results['potential_endpoints'])} potential")
                 if 'data_links' in results:
                     report.append(f"   Data Links: {len(results['data_links'])} found")
-                
+                if 'data_types' in results:
+                    report.append(f"   Data Types: {', '.join(results['data_types'])}")
+
                 if 'priority' in results:
                     report.append(f"   Priority: {results['priority']}")
-                
+
                 report.append("")
-        
-        # Priority recommendations
+
         report.extend([
             "🎯 PRIORITY ACTIONS FOR HISTORICAL DATA:",
             "",
@@ -463,8 +546,7 @@ class HistoricalDataFinder:
             "   - Requires manual navigation and download",
             ""
         ])
-        
-        # Data integration steps
+
         report.extend([
             "🔧 INTEGRATION STEPS AFTER DATA ACQUISITION:",
             "",
@@ -489,8 +571,7 @@ class HistoricalDataFinder:
             "   - Fine-tune buyer recommendations",
             ""
         ])
-        
-        # Technical implementation
+
         report.extend([
             "💻 TECHNICAL IMPLEMENTATION:",
             "",
@@ -502,27 +583,24 @@ class HistoricalDataFinder:
             "5. Verify system accuracy with real data patterns",
             ""
         ])
-        
+
         return "\n".join(report)
 
 def main():
     """Main function to run the historical data finder"""
     finder = HistoricalDataFinder()
-    
-    # Generate and display report
+
     report = finder.generate_data_source_report()
     print(report)
-    
-    # Save report to file
+
     with open('historical_data_source_report.txt', 'w') as f:
         f.write(report)
-    
+
     print(f"\n📄 Full report saved to: historical_data_source_report.txt")
-    
-    # Attempt to download some datasets
+
     print(f"\n🚀 Attempting automatic downloads...")
     downloaded_files = finder.download_available_datasets(max_files=3)
-    
+
     if downloaded_files:
         print(f"\n✅ Successfully downloaded {len(downloaded_files)} files:")
         for file_info in downloaded_files:
