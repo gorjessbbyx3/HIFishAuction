@@ -121,16 +121,6 @@ class GlobalMarketAnalyzer:
             recommendations.append("Local factors likely more important for pricing")
             
         return recommendations
-                'pacific_regional': 0.40,  # Some Pacific regional influence
-                'japan_market': 0.30,      # Limited Japanese market influence
-                'correlation_strength': 0.35
-            },
-            'Ono': {
-                'hawaii_local': 0.85,      # Primarily local Hawaii preference
-                'us_specialty': 0.30,      # Some US specialty market influence
-                'correlation_strength': 0.25
-            }
-        }
     
     def analyze_global_price_pressure(self, species: str, current_hawaii_price: float) -> Dict:
         """Analyze global price pressure on Hawaii species"""
