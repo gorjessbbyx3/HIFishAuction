@@ -1199,12 +1199,15 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
                 from weather_service import WeatherService
                 weather_service = WeatherService()
                 weather_data = weather_service.get_current_weather()
-                if weather_data.get('error'):
-                    st.error("❌ NOAA Weather")
-                    st.caption("API connection failed")
+                if weather_data.get('source') == 'climatological_data':
+                    st.info("ℹ️ Weather Data")
+                    st.caption("Using climatological data")
+                elif weather_data.get('error'):
+                    st.warning("⚠️ Weather Data")
+                    st.caption("NOAA API unavailable")
                 else:
-                    st.success("✅ NOAA Weather")
-                    st.caption("Real-time conditions active")
+                    st.success("✅ Weather Data")
+                    st.caption(f"Wind: {weather_data.get('wind_speed', 'N/A')} knots")
             except:
                 st.error("❌ NOAA Weather")
                 st.caption("Connection failed")
@@ -1215,12 +1218,19 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
                 from ocean_service import OceanService
                 ocean_service = OceanService()
                 ocean_data = ocean_service.get_current_ocean_conditions()
-                if ocean_data.get('error'):
+                if ocean_data.get('source') == 'climatological_data':
+                    st.info("ℹ️ Ocean Data")
+                    st.caption("Using climatological data")
+                elif ocean_data.get('error'):
                     st.warning("⚠️ Ocean Data")
-                    st.caption("Limited data available")
+                    st.caption("Satellite data unavailable")
                 else:
-                    st.success("✅ Ocean Data")
-                    st.caption("Satellite data active")
+                    if ocean_data.get('sea_surface_temp') and ocean_data.get('sea_surface_temp') < 25:
+                        st.warning("⚠️ Ocean Data")
+                        st.caption("Limited data available")
+                    else:
+                        st.success("✅ Ocean Data")
+                        st.caption("Satellite data active")
             except:
                 st.warning("⚠️ Ocean Data")
                 st.caption("Connection issues")
@@ -1566,12 +1576,15 @@ def display_data_status_banner_detailed():
             from weather_service import WeatherService
             weather_service = WeatherService()
             weather_data = weather_service.get_current_weather()
-            if weather_data.get('error'):
-                st.error("❌ NOAA Weather")
-                st.caption("API connection failed")
+            if weather_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Weather Data")
+                st.caption("Using climatological data")
+            elif weather_data.get('error'):
+                st.warning("⚠️ Weather Data")
+                st.caption("NOAA API unavailable")
             else:
-                st.success("✅ NOAA Weather")
-                st.caption("Real-time data active")
+                st.success("✅ Weather Data")
+                st.caption(f"Wind: {weather_data.get('wind_speed', 'N/A')} knots")
         except:
             st.error("❌ NOAA Weather")
             st.caption("Connection failed")
@@ -1582,12 +1595,19 @@ def display_data_status_banner_detailed():
             from ocean_service import OceanService
             ocean_service = OceanService()
             ocean_data = ocean_service.get_current_ocean_conditions()
-            if ocean_data.get('error'):
+            if ocean_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Ocean Data")
+                st.caption("Using climatological data")
+            elif ocean_data.get('error'):
                 st.warning("⚠️ Ocean Data")
-                st.caption("Limited data available")
+                st.caption("Satellite data unavailable")
             else:
-                st.success("✅ Ocean Data")
-                st.caption("Satellite data active")
+                if ocean_data.get('sea_surface_temp') and ocean_data.get('sea_surface_temp') < 25:
+                    st.warning("⚠️ Ocean Data")
+                    st.caption("Limited data available")
+                else:
+                    st.success("✅ Ocean Data")
+                    st.caption("Satellite data active")
         except:
             st.warning("⚠️ Ocean Data")
             st.caption("Connection issues")
@@ -1703,6 +1723,143 @@ def display_data_status_banner_detailed():
 
     **🔴 Many Red Indicators:** Limited data available - stick to tried-and-true buying patterns until data improves.
     """)
+
+def show_historical_data_sources():
+    """Displays the historical data sources page."""
+    st.header("🔗 Historical Data Sources")
+
+    st.markdown("""
+    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
+    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
+    """)
+
+    # Initialize data finder and extractor
+    historical_data_finder = HistoricalDataFinder()
+    feat_data_extractor = FEATDataExtractor()
+
+    st.subheader("🔍 Data Source Discovery")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### NOAA Fisheries Data")
+        if st.button("Search NOAA Fisheries Catalog"):
+            with st.spinner("Searching NOAA Fisheries Data Catalog..."):
+                try:
+                    # Function temporarily unavailable - using demo data
+                    st.info("NOAA Fisheries Catalog search temporarily unavailable")
+                    st.markdown("Demo catalog data would appear here")
+                except Exception as e:
+                    st.error(f"Error searching NOAA Fisheries Catalog: {str(e)}")
+
+    with col2:
+        st.markdown("### FEAT System Data")
+        if st.button("Access FEAT Performance Indicators"):
+            with st.spinner("Accessing FEAT system..."):
+                try:
+                    # Function temporarily unavailable - using demo data
+                    st.info("FEAT system access temporarily unavailable")
+                    st.markdown("Performance indicators would appear here")
+                except Exception as e:
+                    st.error(f"Error accessing FEAT system: {str(e)}")
+
+    st.subheader("📅 Historical Fish Auction Data (UFA)")
+    st.markdown("""
+    The most critical historical data for this application is the **UFA Auction Sampling Data (1984-2002)**.
+    This dataset contains approximately **1,923,132 records** including price per pound and quantity sold by species.
+    Access requires a PIFSC non-disclosure agreement.
+    """)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("**Contact for UFA Auction Data:**")
+        st.markdown("""
+        - Ashley Tomita: ashley.tomita@noaa.gov
+        - Phone: (808) 725-5693
+        - Data Steward: keith.bigelow@noaa.gov
+        """)
+    with col2:
+        st.markdown("**Data Requirements:**")
+        st.markdown("""
+        - PIFSC Non-Disclosure Agreement
+        - Secure data transfer protocol
+        """)
+
+    if st.button("Initiate UFA Data Access Request"):
+        st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
+
+# Enhanced modern footer
+    st.markdown("---")
+    st.markdown("""
+    <div style="
+        text-align: center;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
+        border-radius: 24px;
+        margin-top: 3rem;
+        color: #64748b;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    ">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏝️</div>
+        <h3 style="
+            margin: 0 0 1rem 0; 
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        ">
+            Built for Hawaii Fish Auction Strategic Decisions
+        </h3>
+        <div style="
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 2rem; 
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        ">
+            <div style="
+                background: rgba(16, 185, 129, 0.1); 
+                padding: 0.5rem 1rem; 
+                border-radius: 50px; 
+                font-size: 0.9rem;
+                font-weight: 500;
+            ">
+                🌊 NOAA Data Integration
+            </div>
+            <div style="
+                background: rgba(102, 126, 234, 0.1); 
+                padding: 0.5rem 1rem; 
+                border-radius: 50px; 
+                font-size: 0.9rem;
+                font-weight: 500;
+            ">
+                🤖 AI-Powered Analytics
+            </div>
+            <div style="
+                background: rgba(245, 158, 11, 0.1); 
+                padding: 0.5rem 1rem; 
+                border-radius: 50px; 
+                font-size: 0.9rem;
+                font-weight: 500;
+            ">
+                📊 Real-time Predictions
+            </div>
+        </div>
+        <p style="
+            margin: 0; 
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            opacity: 0.8;
+            line-height: 1.5;
+        ">
+            Empowering smarter purchasing decisions through data science and market intelligence
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
 def generate_recommendation(prediction, investment_amount, current_conditions):
     """Generate strategic buying recommendation"""
@@ -1870,12 +2027,15 @@ def display_data_status_banner(data_manager, weather_service, ocean_service):
         # Check NOAA Weather API
         try:
             weather_data = weather_service.get_current_weather()
-            if weather_data.get('error'):
-                st.error("❌ NOAA Weather")
-                st.caption("API connection failed")
+            if weather_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Weather Data")
+                st.caption("Using climatological data")
+            elif weather_data.get('error'):
+                st.warning("⚠️ Weather Data")
+                st.caption("NOAA API unavailable")
             else:
-                st.success("✅ NOAA Weather")
-                st.caption("Real-time data active")
+                st.success("✅ Weather Data")
+                st.caption(f"Wind: {weather_data.get('wind_speed', 'N/A')} knots")
         except:
             st.error("❌ NOAA Weather")
             st.caption("Connection failed")
@@ -1884,12 +2044,19 @@ def display_data_status_banner(data_manager, weather_service, ocean_service):
         # Check Ocean Data
         try:
             ocean_data = ocean_service.get_current_ocean_conditions()
-            if ocean_data.get('error'):
+            if ocean_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Ocean Data")
+                st.caption("Using climatological data")
+            elif ocean_data.get('error'):
                 st.warning("⚠️ Ocean Data")
-                st.caption("Limited data available")
+                st.caption("Satellite data unavailable")
             else:
-                st.success("✅ Ocean Data")
-                st.caption("Satellite data active")
+                if ocean_data.get('sea_surface_temp') and ocean_data.get('sea_surface_temp') < 25:
+                    st.warning("⚠️ Ocean Data")
+                    st.caption("Limited data available")
+                else:
+                    st.success("✅ Ocean Data")
+                    st.caption("Satellite data active")
         except:
             st.warning("⚠️ Ocean Data")
             st.caption("Connection issues")
@@ -1997,143 +2164,6 @@ def display_data_status_banner(data_manager, weather_service, ocean_service):
                 2. Complete PIFSC non-disclosure agreement  
                 3. Consider Undercurrent News subscription for global context
                 """)
-
-def show_historical_data_sources():
-    """Displays the historical data sources page."""
-    st.header("🔗 Historical Data Sources")
-
-    st.markdown("""
-    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
-    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
-    """)
-
-    # Initialize data finder and extractor
-    historical_data_finder = HistoricalDataFinder()
-    feat_data_extractor = FEATDataExtractor()
-
-    st.subheader("🔍 Data Source Discovery")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.markdown("### NOAA Fisheries Data")
-        if st.button("Search NOAA Fisheries Catalog"):
-            with st.spinner("Searching NOAA Fisheries Data Catalog..."):
-                try:
-                    # Function temporarily unavailable - using demo data
-                    st.info("NOAA Fisheries Catalog search temporarily unavailable")
-                    st.markdown("Demo catalog data would appear here")
-                except Exception as e:
-                    st.error(f"Error searching NOAA Fisheries Catalog: {str(e)}")
-
-    with col2:
-        st.markdown("### FEAT System Data")
-        if st.button("Access FEAT Performance Indicators"):
-            with st.spinner("Accessing FEAT system..."):
-                try:
-                    # Function temporarily unavailable - using demo data
-                    st.info("FEAT system access temporarily unavailable")
-                    st.markdown("Performance indicators would appear here")
-                except Exception as e:
-                    st.error(f"Error accessing FEAT system: {str(e)}")
-
-    st.subheader("📅 Historical Fish Auction Data (UFA)")
-    st.markdown("""
-    The most critical historical data for this application is the **UFA Auction Sampling Data (1984-2002)**.
-    This dataset contains approximately **1,923,132 records** including price per pound and quantity sold by species.
-    Access requires a PIFSC non-disclosure agreement.
-    """)
-
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("**Contact for UFA Auction Data:**")
-        st.markdown("""
-        - Ashley Tomita: ashley.tomita@noaa.gov
-        - Phone: (808) 725-5693
-        - Data Steward: keith.bigelow@noaa.gov
-        """)
-    with col2:
-        st.markdown("**Data Requirements:**")
-        st.markdown("""
-        - PIFSC Non-Disclosure Agreement
-        - Secure data transfer protocol
-        """)
-
-    if st.button("Initiate UFA Data Access Request"):
-        st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
-
-# Enhanced modern footer
-    st.markdown("---")
-    st.markdown("""
-    <div style="
-        text-align: center;
-        padding: 3rem 2rem;
-        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
-        border-radius: 24px;
-        margin-top: 3rem;
-        color: #64748b;
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255,255,255,0.2);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-    ">
-        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏝️</div>
-        <h3 style="
-            margin: 0 0 1rem 0; 
-            font-size: clamp(1.2rem, 3vw, 1.5rem);
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 700;
-        ">
-            Built for Hawaii Fish Auction Strategic Decisions
-        </h3>
-        <div style="
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            gap: 2rem; 
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-        ">
-            <div style="
-                background: rgba(16, 185, 129, 0.1); 
-                padding: 0.5rem 1rem; 
-                border-radius: 50px; 
-                font-size: 0.9rem;
-                font-weight: 500;
-            ">
-                🌊 NOAA Data Integration
-            </div>
-            <div style="
-                background: rgba(102, 126, 234, 0.1); 
-                padding: 0.5rem 1rem; 
-                border-radius: 50px; 
-                font-size: 0.9rem;
-                font-weight: 500;
-            ">
-                🤖 AI-Powered Analytics
-            </div>
-            <div style="
-                background: rgba(245, 158, 11, 0.1); 
-                padding: 0.5rem 1rem; 
-                border-radius: 50px; 
-                font-size: 0.9rem;
-                font-weight: 500;
-            ">
-                📊 Real-time Predictions
-            </div>
-        </div>
-        <p style="
-            margin: 0; 
-            font-size: clamp(0.85rem, 2vw, 0.95rem);
-            opacity: 0.8;
-            line-height: 1.5;
-        ">
-            Empowering smarter purchasing decisions through data science and market intelligence
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()
