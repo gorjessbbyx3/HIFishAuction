@@ -1432,12 +1432,12 @@ def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, 
 
     # Import comprehensive dashboard
     try:
-    from comprehensive_data_dashboard import display_comprehensive_data_status, display_data_integration_capabilities
-except ImportError:
-    def display_comprehensive_data_status(*args):
-        st.info("Data dashboard temporarily unavailable")
-    def display_data_integration_capabilities():
-        st.info("Integration capabilities display temporarily unavailable")
+        from comprehensive_data_dashboard import display_comprehensive_data_status, display_data_integration_capabilities
+    except ImportError:
+        def display_comprehensive_data_status(*args):
+            st.info("Data dashboard temporarily unavailable")
+        def display_data_integration_capabilities():
+            st.info("Integration capabilities display temporarily unavailable")
     display_comprehensive_data_status(ecosystem_data, global_analyzer, undercurrent_api, longline_data)
 
     st.divider()
