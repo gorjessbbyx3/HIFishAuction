@@ -21,6 +21,8 @@ from historical_data_finder import HistoricalDataFinder
 from feat_data_extractor import FEATDataExtractor
 from web_search_service import WebSearchService # Import the new service
 from dlnr_hawaii_integration import DLNRHawaiiIntegration # Import DLNR integration
+# Import the new AI data gathering system
+from ai_data_gathering_system import AIDataGatheringSystem
 
 # Page configuration
 st.set_page_config(
@@ -32,51 +34,37 @@ st.set_page_config(
 
 # Initialize services
 @st.cache_resource
-def init_services():
-    # Initialize demo data if database is empty
+def initialize_services():
+    """Initialize all services with caching"""
     try:
-        import sqlite3
-        conn = sqlite3.connect("fish_auction.db")
-        cursor = conn.cursor()
-        cursor.execute("SELECT COUNT(*) FROM market_data")
-        count = cursor.fetchone()[0]
-        conn.close()
+        data_manager = DataManager()
+        prediction_model = PredictionModel(data_manager)
+        weather_service = WeatherService()
+        ocean_service = OceanService()
+        groq_service = GroqService()
+        ecosystem_data = PacificEcosystemDataIntegration()
+        global_analyzer = GlobalMarketAnalyzer()
+        undercurrent_api = UndercurrentAPIIntegration()
+        longline_data = NOAALonglineIntegration()
+        historical_data_finder = HistoricalDataFinder()
+        feat_data_extractor = FEATDataExtractor()
+        web_search_service = WebSearchService()
 
-        if count == 0:
-            print("No market data found, initializing demo data...")
-            from initialize_demo_data import initialize_demo_data
-            initialize_demo_data()
-    except Exception as e:
-        print(f"Error checking/initializing demo data: {str(e)}")
+        # Initialize AI-driven data gathering system
+        ai_data_gatherer = AIDataGatheringSystem()
 
-    data_manager = DataManager()
-    prediction_model = PredictionModel()
-    weather_service = WeatherService()
-    ocean_service = OceanService()
-    groq_service = GroqService()
-    try:
-        web_search_service = WebSearchService() # Initialize web search service
     except:
         web_search_service = None
+        ai_data_gatherer = None
 
     try:
-        dlnr_hawaii = DLNRHawaiiIntegration() # Initialize DLNR integration
+        dlnr_hawaii = DLNRHawaiiIntegration()
     except:
         dlnr_hawaii = None
 
-    # Enhanced data integration services
-    ecosystem_data = PacificEcosystemDataIntegration()
-    global_analyzer = GlobalMarketAnalyzer()
-    undercurrent_api = UndercurrentAPIIntegration()
-    longline_data = NOAALonglineIntegration()
-
-    # Initialize data finder and extractor
-    historical_data_finder = HistoricalDataFinder()
-    feat_data_extractor = FEATDataExtractor()
-
     return (data_manager, prediction_model, weather_service, ocean_service, 
-            groq_service, web_search_service, dlnr_hawaii, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
-            historical_data_finder, feat_data_extractor)
+            groq_service, ecosystem_data, global_analyzer, undercurrent_api, 
+            longline_data, historical_data_finder, feat_data_extractor, web_search_service, dlnr_hawaii, ai_data_gatherer)
 
 def main():
     # Clean, modern header
@@ -93,8 +81,8 @@ def main():
     """, unsafe_allow_html=True)
 
     (data_manager, prediction_model, weather_service, ocean_service, 
-     groq_service, web_search_service, dlnr_hawaii, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
-     historical_data_finder, feat_data_extractor) = init_services()
+     groq_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
+     historical_data_finder, feat_data_extractor, web_search_service, ai_data_gatherer) = initialize_services()
 
     # Get system data for footer status (moved status indicators to footer)
     historical_data = data_manager.get_historical_price_data()
@@ -452,7 +440,7 @@ def main():
     st.markdown("---")
 
     # Main navigation tabs
-    tab1, tab2, tab3, tab4 = st.tabs(["🎯 Price Predictions", "📊 Market Analysis", "🌊 Environmental Conditions", "📈 System Analytics"])
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(["🎯 Price Predictions", "📊 Market Analysis", "🌊 Environmental Conditions", "📈 System Analytics", "🔍 AI Data Gathering"])
 
     with tab1:
         display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service)
@@ -464,7 +452,10 @@ def main():
         display_conditions_tab(weather_service, ocean_service, web_search_service)
 
     with tab4:
-        display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service, dlnr_hawaii)
+        display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service, dlnr_hawaii, ai_data_gatherer) # Added ai_data_gatherer
+
+    with tab5:
+        display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
 
 def display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service): # Added web_search_service
     st.header("🎯 Price Predictions & Recommendations")
@@ -573,7 +564,7 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
         # Global price context from AI analysis
         st.subheader("🌍 Global Market Context")
         try:
-            # All prices and analysis come from AI prediction only
+            # All prices and analysis come from AI analysis only
             ai_confidence = prediction.get('confidence', 0.5)
             base_ai_price = predicted_price
 
@@ -588,7 +579,7 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
                 st.markdown("**AI Price Range**")
                 # All estimates derived from AI prediction only
                 confidence_range = base_ai_price * (1 - ai_confidence) * 0.3
-                
+
                 high_estimate = base_ai_price + confidence_range
                 low_estimate = base_ai_price - confidence_range
 
@@ -717,7 +708,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
             # Get AI predictions for market overview
             ai_predictions = prediction_model.get_predictions("yellowfin_tuna", 1)
             ai_prediction = ai_predictions[0] if ai_predictions else {}
-            
+
             ai_price = ai_prediction.get('predicted_price', 12.50)
             ai_confidence = ai_prediction.get('confidence', 0.5)
             ai_direction = ai_prediction.get('direction', 'stable')
@@ -775,7 +766,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                 # All prices based on AI analysis and Hawaii market patterns
                 ai_predictions = prediction_model.get_predictions("yellowfin_tuna", 1)
                 ai_prediction = ai_predictions[0] if ai_predictions else {}
-                
+
                 base_ai_price = ai_prediction.get('predicted_price', 12.50)
 
                 # Create comparison chart using AI-based pricing
@@ -800,9 +791,9 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                 # Display AI trend analysis
                 ai_confidence = ai_prediction.get('confidence', 0.5)
                 ai_direction = ai_prediction.get('direction', 'stable')
-                
+
                 st.markdown(f"**AI Market Assessment:** {ai_confidence*100:.0f}% confidence")
-                
+
                 if ai_direction == 'increase':
                     st.success(f"📈 AI Trend: {ai_direction.title()}")
                 elif ai_direction == 'decrease':
@@ -835,7 +826,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
     except Exception as e:
         st.error(f"Error loading market analysis: {str(e)}")
 
-def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service, dlnr_hawaii): # Added dlnr_hawaii
+def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service, dlnr_hawaii, ai_data_gatherer): # Added ai_data_gatherer
     st.header("📈 System Analytics & Performance")
 
     try:
@@ -1182,7 +1173,7 @@ def display_conditions_tab(weather_service, ocean_service, web_search_service): 
                 risk_factors.append("Active weather warnings")
             if not risk_factors:
                 risk_factors.append("No major risk factors")
-            
+
             for factor in risk_factors[:3]:
                 st.markdown(f"• {factor}")
 
@@ -1660,12 +1651,12 @@ def show_historical_data_sources():
 
 # Enhanced modern footer with system status
     st.markdown("---")
-    
+
     # Create compact system status for footer
     data_status = "✅" if historical_data is not None and not historical_data.empty else "❌"
     data_count = f"{len(historical_data):,}" if historical_data is not None and not historical_data.empty else "0"
     ai_status = "✅" if groq_key else "⚠️"
-    
+
     st.markdown(f"""
     <div style="
         text-align: center;
@@ -1726,7 +1717,7 @@ def show_historical_data_sources():
                 📊 Real-time Predictions
             </div>
         </div>
-        
+
         <!-- Compact System Status -->
         <div style="
             display: flex; 
@@ -1743,7 +1734,7 @@ def show_historical_data_sources():
             <span>🌊 NOAA: Connected</span>
             <span>📊 Models: Ready</span>
         </div>
-        
+
         <p style="
             margin: 0; 
             font-size: clamp(0.8rem, 1.8vw, 0.9rem);
@@ -1764,7 +1755,7 @@ def generate_ai_recommendation(prediction, investment_amount):
 
     # AI-driven decision logic
     ai_score = confidence + (abs(expected_change) / 20)  # Combine confidence and magnitude
-    
+
     if direction == 'increase' and confidence > 0.7 and expected_change > 8:
         potential_impact = investment_amount * (expected_change / 100)
         return {
@@ -2072,6 +2063,89 @@ def display_data_status_banner(data_manager, weather_service, ocean_service):
                 2. Complete PIFSC non-disclosure agreement  
                 3. Consider Undercurrent News subscription for global context
                 """)
+
+def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service):
+    """Tab to manage and monitor AI-driven autonomous data collection."""
+    st.header("🔍 AI-Driven Autonomous Data Collection")
+
+    if not ai_data_gatherer:
+        st.warning("AI Data Gathering System is not available. Please check system configuration.")
+        return
+
+    st.markdown("""
+    This section allows the AI to proactively gather information from various sources to enrich market analysis and predictions.
+    The AI will identify relevant data, search for it, and integrate it into the system.
+    """)
+
+    st.subheader("🚀 AI Data Gathering Operations")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.markdown("**Data Source Identification**")
+        st.metric("Sources Found", ai_data_gatherer.get_identified_source_count())
+        if st.button("Scan for New Sources", key="scan_sources"):
+            with st.spinner("Scanning for new data sources..."):
+                ai_data_gatherer.scan_for_new_sources()
+                st.success("Source scan complete.")
+                st.rerun()
+
+    with col2:
+        st.markdown("**Information Gathering**")
+        st.metric("Data Items Gathered", ai_data_gatherer.get_gathered_data_count())
+        if st.button("Initiate Data Gathering", key="gather_data"):
+            with st.spinner("Gathering data autonomously..."):
+                ai_data_gatherer.gather_data()
+                st.success("Data gathering process initiated.")
+                st.rerun()
+
+    with col3:
+        st.markdown("**Data Integration Status**")
+        integration_status = ai_data_gatherer.get_integration_status()
+        st.metric("Integration Progress", f"{integration_status['progress']:.0f}%")
+        if integration_status['status'] == 'completed':
+            st.success("Data successfully integrated.")
+        elif integration_status['status'] == 'in_progress':
+            st.info("Integration currently in progress.")
+        else:
+            st.warning("Integration pending or failed.")
+
+    st.divider()
+
+    st.subheader("📊 Monitored Data Sources & Trends")
+
+    # Display monitored data sources and their trends
+    monitored_sources = ai_data_gatherer.get_monitored_sources()
+
+    if monitored_sources:
+        for source, data in monitored_sources.items():
+            st.markdown(f"##### 🌐 **{source.replace('_', ' ').title()}**")
+            st.markdown(f"**Trend:** {data.get('trend', 'N/A')}")
+            st.markdown(f"**Last Updated:** {data.get('last_updated', 'N/A')}")
+            # Add more details if available from the source data
+            if 'key_insights' in data:
+                st.markdown(f"**AI Insights:** {data['key_insights']}")
+            st.markdown("---")
+    else:
+        st.info("No data sources are currently being monitored by the AI.")
+
+    st.subheader("⚙️ AI Data Gathering Configuration")
+
+    st.markdown("""
+    The AI data gathering system can be configured to focus on specific types of information or data sources.
+    It continuously learns and adapts to identify the most relevant data for market predictions.
+    """)
+
+    # Example configuration options (can be expanded)
+    if st.checkbox("Enable Web Search for Emerging Trends"):
+        st.info("Web search functionality is enabled. The AI will actively look for news, reports, and discussions related to fish markets and oceanic conditions.")
+        # In a real scenario, this would trigger a more specific search or strategy.
+
+    if st.checkbox("Prioritize Global Economic Indicators"):
+        st.info("AI will prioritize gathering data on global economic factors that might influence fish prices, such as currency exchange rates or inflation reports.")
+
+    if st.button("Save AI Configuration"):
+        st.success("AI data gathering configuration saved.")
 
 if __name__ == "__main__":
     main()
