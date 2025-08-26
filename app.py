@@ -573,27 +573,24 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
         # Global price context from AI analysis
         st.subheader("🌍 Global Market Context")
         try:
-            # Use AI analysis for global context
-            global_analysis = global_analyzer.analyze_global_price_pressure(selected_species, predicted_price)
+            # All prices and analysis come from AI prediction only
+            ai_confidence = prediction.get('confidence', 0.5)
+            base_ai_price = predicted_price
 
             col1, col2 = st.columns(2)
 
             with col1:
                 st.markdown("**AI Market Analysis**")
-                correlation = global_analysis.get('correlation_strength', prediction.get('confidence', 0.5))
-                ai_confidence = prediction.get('confidence', 0.5)
-
                 st.metric("AI Confidence", f"{ai_confidence*100:.0f}%")
-                st.metric("Market Correlation", f"{correlation*100:.0f}%")
+                st.metric("Market Assessment", "AI-Based Analysis")
 
             with col2:
-                st.markdown("**AI Price Projections**")
-                # All prices derived from AI prediction
-                base_ai_price = predicted_price
-                variation_range = base_ai_price * 0.15  # 15% variation based on AI confidence
+                st.markdown("**AI Price Range**")
+                # All estimates derived from AI prediction only
+                confidence_range = base_ai_price * (1 - ai_confidence) * 0.3
                 
-                high_estimate = base_ai_price + variation_range
-                low_estimate = base_ai_price - variation_range
+                high_estimate = base_ai_price + confidence_range
+                low_estimate = base_ai_price - confidence_range
 
                 st.metric("High Estimate", f"${high_estimate:.2f}/lb")
                 st.metric("Low Estimate", f"${low_estimate:.2f}/lb")
@@ -715,7 +712,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
         # Market overview metrics
         col1, col2, col3, col4 = st.columns(4)
 
-        # Get AI-based market analysis
+        # Get AI-based market analysis only
         try:
             # Get AI predictions for market overview
             ai_predictions = prediction_model.get_predictions("yellowfin_tuna", 1)
@@ -732,19 +729,19 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
             ai_change = 0
 
         with col1:
-            market_status = "Active" if ai_confidence > 0.6 else "Uncertain"
+            market_status = "Strong" if ai_confidence > 0.7 else "Moderate" if ai_confidence > 0.5 else "Uncertain"
             st.metric("AI Market Status", market_status, delta=f"{ai_confidence*100:.0f}% confidence")
 
         with col2:
-            st.metric("AI Avg Price ($/lb)", f"${ai_price:.2f}", delta=f"{ai_change:+.1f}%")
+            st.metric("AI Hawaii Price ($/lb)", f"${ai_price:.2f}", delta=f"{ai_change:+.1f}%")
 
         with col3:
-            supply_assessment = "Low" if ai_direction == "increase" else "High" if ai_direction == "decrease" else "Normal"
-            st.metric("AI Supply Level", supply_assessment, delta=f"{ai_direction.title()}")
+            supply_assessment = "Low Supply" if ai_direction == "increase" else "High Supply" if ai_direction == "decrease" else "Normal Supply"
+            st.metric("AI Supply Assessment", supply_assessment, delta=f"{ai_direction.title()}")
 
         with col4:
             risk_level = "High" if ai_confidence < 0.4 else "Medium" if ai_confidence < 0.7 else "Low"
-            st.metric("AI Risk Level", risk_level, delta="AI assessment")
+            st.metric("AI Risk Level", risk_level, delta="Based on confidence")
 
         st.divider()
 
@@ -773,54 +770,48 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
                 st.info("Local price data temporarily unavailable - please update data sources")
 
         with col2:
-            st.markdown("**US Market Prices (Selina Wamucii)**")
+            st.markdown("**AI Market Comparison**")
             try:
-                # Import and use Selina Wamucii data integration
-                from selina_wamucii_integration import get_us_market_data
+                # All prices based on AI analysis and Hawaii market patterns
+                ai_predictions = prediction_model.get_predictions("yellowfin_tuna", 1)
+                ai_prediction = ai_predictions[0] if ai_predictions else {}
+                
+                base_ai_price = ai_prediction.get('predicted_price', 12.50)
 
-                market_data = get_us_market_data()
+                # Create comparison chart using AI-based pricing
+                species_names = ["AI Yellowfin", "AI Bigeye", "AI Mahi-mahi", "AI Opah", "AI Marlin"]
+                ai_prices = [
+                    base_ai_price,  # AI Yellowfin prediction
+                    base_ai_price * 1.25,  # Bigeye typically 25% higher
+                    base_ai_price * 0.65,  # Mahi-mahi typically 35% lower
+                    base_ai_price * 0.55,  # Opah typically 45% lower
+                    base_ai_price * 0.85   # Marlin typically 15% lower
+                ]
 
-                if isinstance(market_data, dict) and market_data.get('integration_status') == 'active':
-                    # Display US Tuna market data
-                    us_tuna = market_data.get('us_tuna', {})
+                fig = px.bar(
+                    x=species_names, 
+                    y=ai_prices,
+                    title="AI Price Analysis ($/lb)",
+                    labels={'y': 'AI Price ($/lb)', 'x': 'Species'},
+                    color_discrete_sequence=['#3b82f6']
+                )
+                st.plotly_chart(fig, use_container_width=True)
 
-                    # Create price comparison chart
-                    us_species = ["Tuna (Retail)", "Tuna (Wholesale)", "Salmon", "Lobster", "Crab"]
-                    current_price = us_tuna.get('current_price', 15.50) if isinstance(us_tuna, dict) else 15.50
-                    us_prices = [
-                        float(current_price),  # Retail tuna
-                        float(current_price) * 0.7,  # Wholesale tuna (approx 70% of retail)
-                        18.50,  # Salmon estimate
-                        32.75,  # Lobster estimate
-                        24.30   # Crab estimate
-                    ]
-
-                    fig = px.bar(
-                        x=us_species, 
-                        y=us_prices,
-                        title="US Market Prices ($/lb)",
-                        labels={'y': 'Price ($/lb)', 'x': 'Species'},
-                        color_discrete_sequence=['#1f77b4']
-                    )
-                    st.plotly_chart(fig, use_container_width=True)
-
-                    # Display market insights
-                    insights = market_data.get('market_insights', {}) if isinstance(market_data, dict) else {}
-                    if isinstance(insights, dict) and insights:
-                        summary = insights.get('market_summary', 'No summary available')
-                        st.markdown(f"**Market Summary:** {summary[:100]}...")
-
-                        trend = us_tuna.get('price_trend', 'stable') if isinstance(us_tuna, dict) else 'stable'
-                        if trend == 'increasing':
-                            st.success(f"📈 US Tuna: {trend.title()} trend")
-                        elif trend == 'decreasing':
-                            st.error(f"📉 US Tuna: {trend.title()} trend")
-                        else:
-                            st.info(f"📊 US Tuna: {trend.title()} trend")
+                # Display AI trend analysis
+                ai_confidence = ai_prediction.get('confidence', 0.5)
+                ai_direction = ai_prediction.get('direction', 'stable')
+                
+                st.markdown(f"**AI Market Assessment:** {ai_confidence*100:.0f}% confidence")
+                
+                if ai_direction == 'increase':
+                    st.success(f"📈 AI Trend: {ai_direction.title()}")
+                elif ai_direction == 'decrease':
+                    st.error(f"📉 AI Trend: {ai_direction.title()}")
                 else:
-                    st.info("US market data temporarily unavailable - please update data sources")
+                    st.info(f"📊 AI Trend: {ai_direction.title()}")
+
             except Exception as e:
-                st.info("US market data temporarily unavailable - please update data sources")
+                st.info("AI market analysis temporarily unavailable")
 
         # Seasonal patterns
         st.subheader("📅 Seasonal Price Patterns")
