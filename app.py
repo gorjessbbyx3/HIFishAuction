@@ -70,16 +70,18 @@ def init_services():
             historical_data_finder, feat_data_extractor)
 
 def main():
-    # Enterprise-grade header with professional branding
+    # Enterprise-grade header with enhanced visual design
     st.markdown("""
     <div style="
-        background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 25%, #3b82f6 75%, #60a5fa 100%);
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 25%, #3b82f6 50%, #06b6d4 75%, #10b981 100%);
+        background-size: 400% 400%;
+        animation: gradientShift 8s ease infinite;
         color: white;
         padding: 0;
         margin: -1rem -1rem 2rem -1rem;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 4px 25px rgba(30, 58, 138, 0.15);
+        box-shadow: 0 8px 40px rgba(30, 58, 138, 0.25), 0 4px 20px rgba(6, 182, 212, 0.15);
     ">
         <!-- Subtle background pattern -->
         <div style="
@@ -216,29 +218,39 @@ def main():
             </div>
         </div>
     </div>
+    <style>
+    @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    </style>
     """, unsafe_allow_html=True)
 
     (data_manager, prediction_model, weather_service, ocean_service, 
      groq_service, web_search_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
-    # Enhanced system status with modern design
+    # Enhanced status banner with modern glass morphism
     historical_data = data_manager.get_historical_price_data()
 
     # Create a visually appealing status banner with enhanced design
     if historical_data is not None and not historical_data.empty:
         st.markdown(f"""
         <div style="
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #059669 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
             color: white;
-            padding: 2rem;
-            border-radius: 20px;
+            padding: 2.5rem;
+            border-radius: 28px;
             text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.25);
-            backdrop-filter: blur(10px);
+            margin-bottom: 2.5rem;
+            box-shadow: 0 15px 50px rgba(16, 185, 129, 0.3), 0 8px 25px rgba(6, 182, 212, 0.2);
+            backdrop-filter: blur(15px);
             position: relative;
             overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         ">
             <div style="
                 position: absolute;
