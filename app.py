@@ -612,7 +612,7 @@ def main():
         display_conditions_tab(weather_service, ocean_service, web_search_service)
 
     with tab4:
-        display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service)
+        display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service, dlnr_hawaii)
 
 def display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service): # Added web_search_service
     st.header("🎯 Price Predictions & Recommendations")
@@ -975,7 +975,7 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
     except Exception as e:
         st.error(f"Error loading market analysis: {str(e)}")
 
-def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service): # Added web_search_service
+def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, undercurrent_api, longline_data, web_search_service, dlnr_hawaii): # Added dlnr_hawaii
     st.header("📈 System Analytics & Performance")
 
     try:

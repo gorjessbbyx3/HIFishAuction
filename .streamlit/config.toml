@@ -3,13 +3,12 @@
 port = 5000
 address = "0.0.0.0"
 headless = true
-enableWebsocketCompression = false
+enableWebsocketCompression = true
 enableXsrfProtection = false
 enableCORS = false
 
 [browser]
 gatherUsageStats = false
-showErrorDetails = true
 
 [theme]
 base = "light"
