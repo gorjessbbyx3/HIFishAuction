@@ -20,7 +20,7 @@ import time
 from historical_data_finder import HistoricalDataFinder
 from feat_data_extractor import FEATDataExtractor
 from web_search_service import WebSearchService # Import the new service
-from dlnr_hawaii import DLNRHawaiiIntegration # Import DLNR integration
+from dlnr_hawaii_integration import DLNRHawaiiIntegration # Import DLNR integration
 
 # Page configuration
 st.set_page_config(
