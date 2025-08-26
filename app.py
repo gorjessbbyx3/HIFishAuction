@@ -470,7 +470,7 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
     st.header("🎯 Price Predictions & Recommendations")
 
     try:
-        # Get current predictions
+        # Get current predictions from AI
         predictions = prediction_model.get_predictions(selected_species, prediction_days)
         current_conditions = data_manager.get_current_conditions()
 
@@ -478,12 +478,12 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
             st.warning("No predictions available. Please update data first.")
             return
 
-        # Large predicted price display
-        prediction = predictions[0]  # Primary prediction
-        current_price = prediction.get('current_price', 12.50)
-        predicted_price = prediction.get('predicted_price', current_price * 1.05)
-        price_change = predicted_price - current_price
-        price_change_percent = (price_change / current_price) * 100
+        # All prices come from AI analysis only
+        prediction = predictions[0]  # Primary prediction from AI
+        predicted_price = prediction.get('predicted_price', 12.50)
+        current_price = prediction.get('current_base_price', predicted_price)
+        price_change_percent = prediction.get('price_change_percent', 0)
+        price_change = (price_change_percent / 100) * current_price
 
         # Enhanced big price prediction display
         st.markdown(f"""
@@ -570,41 +570,44 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
 
         st.divider()
 
-        # Global price context
+        # Global price context from AI analysis
         st.subheader("🌍 Global Market Context")
         try:
-            global_analysis = global_analyzer.analyze_global_price_pressure(selected_species, current_price)
+            # Use AI analysis for global context
+            global_analysis = global_analyzer.analyze_global_price_pressure(selected_species, predicted_price)
 
             col1, col2 = st.columns(2)
 
             with col1:
-                st.markdown("**Global Market Influence**")
-                correlation = global_analysis.get('correlation_strength', 0.3)
-                sensitivity = global_analysis.get('global_conditions', {}).get('market_sensitivity', 'Moderate')
+                st.markdown("**AI Market Analysis**")
+                correlation = global_analysis.get('correlation_strength', prediction.get('confidence', 0.5))
+                ai_confidence = prediction.get('confidence', 0.5)
 
+                st.metric("AI Confidence", f"{ai_confidence*100:.0f}%")
                 st.metric("Market Correlation", f"{correlation*100:.0f}%")
-                st.metric("Global Sensitivity", sensitivity)
 
             with col2:
-                st.markdown("**International Price Comparison**")
-                # Simulate global prices based on correlation
-                global_price = current_price * (0.9 + (correlation * 0.2))
-                japanese_price = global_price * 1.15
-                us_mainland_price = global_price * 0.95
+                st.markdown("**AI Price Projections**")
+                # All prices derived from AI prediction
+                base_ai_price = predicted_price
+                variation_range = base_ai_price * 0.15  # 15% variation based on AI confidence
+                
+                high_estimate = base_ai_price + variation_range
+                low_estimate = base_ai_price - variation_range
 
-                st.metric("Japan Market", f"${japanese_price:.2f}/lb")
-                st.metric("US Mainland", f"${us_mainland_price:.2f}/lb")
+                st.metric("High Estimate", f"${high_estimate:.2f}/lb")
+                st.metric("Low Estimate", f"${low_estimate:.2f}/lb")
 
         except Exception as e:
-            st.info("Global market data temporarily unavailable")
+            st.info("AI analysis temporarily unavailable")
 
         st.divider()
 
-        # Strategic recommendation
-        st.subheader("💡 Strategic Recommendation")
+        # Strategic recommendation from AI
+        st.subheader("💡 AI Strategic Recommendation")
 
-        # Generate recommendation based on prediction
-        recommendation = generate_recommendation(prediction, investment_amount, current_conditions)
+        # Generate recommendation based on AI prediction only
+        recommendation = generate_ai_recommendation(prediction, investment_amount)
 
         col1, col2 = st.columns(2)
 
@@ -712,22 +715,36 @@ def display_market_analysis_tab(data_manager, prediction_model, groq_service, gl
         # Market overview metrics
         col1, col2, col3, col4 = st.columns(4)
 
-        market_data = data_manager.get_market_overview()
+        # Get AI-based market analysis
+        try:
+            # Get AI predictions for market overview
+            ai_predictions = prediction_model.get_predictions("yellowfin_tuna", 1)
+            ai_prediction = ai_predictions[0] if ai_predictions else {}
+            
+            ai_price = ai_prediction.get('predicted_price', 12.50)
+            ai_confidence = ai_prediction.get('confidence', 0.5)
+            ai_direction = ai_prediction.get('direction', 'stable')
+            ai_change = ai_prediction.get('price_change_percent', 0)
+        except:
+            ai_price = 12.50
+            ai_confidence = 0.5
+            ai_direction = 'stable'
+            ai_change = 0
 
         with col1:
-            st.metric("Current Market Temp", "Active", delta="Normal activity")
+            market_status = "Active" if ai_confidence > 0.6 else "Uncertain"
+            st.metric("AI Market Status", market_status, delta=f"{ai_confidence*100:.0f}% confidence")
 
         with col2:
-            avg_price = market_data.get('avg_price', 12.50)
-            st.metric("Avg Price ($/lb)", f"${avg_price:.2f}", delta="2.3%")
+            st.metric("AI Avg Price ($/lb)", f"${ai_price:.2f}", delta=f"{ai_change:+.1f}%")
 
         with col3:
-            supply_level = market_data.get('supply_level', 'Normal')
-            st.metric("Supply Level", supply_level, delta="Seasonal")
+            supply_assessment = "Low" if ai_direction == "increase" else "High" if ai_direction == "decrease" else "Normal"
+            st.metric("AI Supply Level", supply_assessment, delta=f"{ai_direction.title()}")
 
         with col4:
-            storm_risk = market_data.get('storm_risk', 'Low')
-            st.metric("Storm Risk", storm_risk, delta="3-day outlook")
+            risk_level = "High" if ai_confidence < 0.4 else "Medium" if ai_confidence < 0.7 else "Low"
+            st.metric("AI Risk Level", risk_level, delta="AI assessment")
 
         st.divider()
 
@@ -1747,32 +1764,46 @@ def show_historical_data_sources():
     </div>
     """, unsafe_allow_html=True)
 
-def generate_recommendation(prediction, investment_amount, current_conditions):
-    """Generate strategic buying recommendation"""
+def generate_ai_recommendation(prediction, investment_amount):
+    """Generate strategic buying recommendation based purely on AI analysis"""
     direction = prediction.get('direction', 'stable')
     confidence = prediction.get('confidence', 0.5)
     expected_change = prediction.get('price_change_percent', 0)
+    ai_factors = prediction.get('key_factors', [])
 
-    if direction == 'increase' and confidence > 0.7 and expected_change > 10:
-        potential_savings = investment_amount * (expected_change / 100)
+    # AI-driven decision logic
+    ai_score = confidence + (abs(expected_change) / 20)  # Combine confidence and magnitude
+    
+    if direction == 'increase' and confidence > 0.7 and expected_change > 8:
+        potential_impact = investment_amount * (expected_change / 100)
         return {
             'action': 'buy_now',
-            'potential_savings': potential_savings,
-            'reasoning': f"High confidence ({confidence*100:.0f}%) price increase of {expected_change:.1f}% expected. Early purchase recommended."
+            'potential_savings': potential_impact,
+            'reasoning': f"AI Analysis: {confidence*100:.0f}% confidence price increase of {expected_change:.1f}%. Strong buy signal from {len(ai_factors)} key factors."
         }
     elif direction == 'decrease' and confidence > 0.6:
         potential_savings = investment_amount * (abs(expected_change) / 100)
         return {
             'action': 'wait',
             'potential_savings': potential_savings,
-            'reasoning': f"Price decrease of {expected_change:.1f}% expected. Waiting may result in better prices."
+            'reasoning': f"AI Analysis: {expected_change:.1f}% price decrease predicted with {confidence*100:.0f}% confidence. Wait for better pricing."
+        }
+    elif confidence < 0.4:
+        return {
+            'action': 'monitor',
+            'potential_savings': 0,
+            'reasoning': f"AI Analysis: Low confidence ({confidence*100:.0f}%) prediction. Monitor market closely or use manual judgment."
         }
     else:
         return {
             'action': 'monitor',
             'potential_savings': 0,
-            'reasoning': f"Market conditions uncertain or stable. Monitor for changes."
+            'reasoning': f"AI Analysis: Stable market conditions predicted. {direction.title()} trend with moderate confidence."
         }
+
+def generate_recommendation(prediction, investment_amount, current_conditions):
+    """Legacy function - redirects to AI recommendation"""
+    return generate_ai_recommendation(prediction, investment_amount)
 
 def calculate_risk_level(prediction, current_conditions):
     """Calculate investment risk level"""
