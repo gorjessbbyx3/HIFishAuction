@@ -54,8 +54,15 @@ def init_services():
     weather_service = WeatherService()
     ocean_service = OceanService()
     groq_service = GroqService()
-    web_search_service = WebSearchService() # Initialize web search service
-    dlnr_hawaii = DLNRHawaiiIntegration() # Initialize DLNR integration
+    try:
+        web_search_service = WebSearchService() # Initialize web search service
+    except:
+        web_search_service = None
+    
+    try:
+        dlnr_hawaii = DLNRHawaiiIntegration() # Initialize DLNR integration
+    except:
+        dlnr_hawaii = None
 
     # Enhanced data integration services
     ecosystem_data = PacificEcosystemDataIntegration()
@@ -1106,9 +1113,15 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
 
             if st.button("🔄 Check DLNR Data Availability"):
                 with st.spinner("Checking Hawaii DLNR data sources..."):
-                    dlnr_status = dlnr_hawaii.check_data_availability()
-                    accessible_count = sum(1 for s in dlnr_status.values() if s.get('status') == 'Accessible')
-                    st.success(f"Found {accessible_count} accessible DLNR data sources")
+                    if dlnr_hawaii:
+                        try:
+                            dlnr_status = dlnr_hawaii.check_data_availability()
+                            accessible_count = sum(1 for s in dlnr_status.values() if s.get('status') == 'Accessible')
+                            st.success(f"Found {accessible_count} accessible DLNR data sources")
+                        except Exception as e:
+                            st.error(f"Error checking DLNR data: {str(e)}")
+                    else:
+                        st.warning("DLNR integration temporarily unavailable")
                     st.rerun()
 
         st.divider()
@@ -1418,7 +1431,13 @@ def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, 
     st.divider()
 
     # Import comprehensive dashboard
+    try:
     from comprehensive_data_dashboard import display_comprehensive_data_status, display_data_integration_capabilities
+except ImportError:
+    def display_comprehensive_data_status(*args):
+        st.info("Data dashboard temporarily unavailable")
+    def display_data_integration_capabilities():
+        st.info("Integration capabilities display temporarily unavailable")
     display_comprehensive_data_status(ecosystem_data, global_analyzer, undercurrent_api, longline_data)
 
     st.divider()
