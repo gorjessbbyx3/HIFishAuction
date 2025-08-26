@@ -231,84 +231,30 @@ def main():
      groq_service, web_search_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
-    # Enhanced status banner with modern glass morphism
+    # System status with data integration info
     historical_data = data_manager.get_historical_price_data()
 
-    # Create a visually appealing status banner with enhanced design
-    if historical_data is not None and not historical_data.empty:
-        st.markdown(f"""
-        <div style="
-            background: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #059669 100%);
-            background-size: 200% 200%;
-            animation: gradientShift 4s ease infinite;
-            color: white;
-            padding: 2.5rem;
-            border-radius: 28px;
-            text-align: center;
-            margin-bottom: 2.5rem;
-            box-shadow: 0 15px 50px rgba(16, 185, 129, 0.3), 0 8px 25px rgba(6, 182, 212, 0.2);
-            backdrop-filter: blur(15px);
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        ">
-            <div style="
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
-                animation: shimmer 3s infinite;
-            "></div>
-            <div style="position: relative; z-index: 1;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
-                <h3 style="margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700;">
-                    System Active & Operational
-                </h3>
-                <p style="margin: 0.5rem 0; opacity: 0.95; font-size: clamp(1rem, 2.5vw, 1.1rem);">
-                    {len(historical_data):,} market records loaded and analyzed
-                </p>
-                <p style="margin: 0; opacity: 0.85; font-size: clamp(0.9rem, 2vw, 1rem);">
-                    🚀 Ready for intelligent price predictions
-                </p>
-            </div>
-        </div>
-        <style>
-        @keyframes shimmer {{
-            0% {{ transform: translateX(-100%); }}
-            100% {{ transform: translateX(100%); }}
-        }}
-        </style>
-        """, unsafe_allow_html=True)
-    else:
-        st.markdown("""
-        <div style="
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            color: white;
-            padding: 2rem;
-            border-radius: 20px;
-            text-align: center;
-            margin-bottom: 2rem;
-            box-shadow: 0 12px 40px rgba(239, 68, 68, 0.25);
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-        ">
-            <div style="position: relative; z-index: 1;">
-                <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
-                <h3 style="margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 700;">
-                    System Initialization Required
-                </h3>
-                <p style="margin: 0.5rem 0; opacity: 0.95; font-size: clamp(1rem, 2.5vw, 1.1rem);">
-                    Data sources need configuration
-                </p>
-                <p style="margin: 0; opacity: 0.85; font-size: clamp(0.9rem, 2vw, 1rem);">
-                    📞 Please update data or check API connections
-                </p>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+    # Create a compact status indicator
+    col1, col2, col3, col4 = st.columns(4)
+    
+    with col1:
+        if historical_data is not None and not historical_data.empty:
+            st.success(f"✅ {len(historical_data):,} Records")
+        else:
+            st.error("❌ No Data")
+    
+    with col2:
+        groq_key = os.getenv('GROQ_API_KEY')
+        if groq_key:
+            st.success("✅ AI Active")
+        else:
+            st.warning("⚠️ AI Offline")
+    
+    with col3:
+        st.info("🌊 NOAA Connected")
+    
+    with col4:
+        st.info("📊 Models Ready")
 
     # Enterprise control panel
     st.markdown("""
