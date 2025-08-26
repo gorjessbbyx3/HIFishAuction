@@ -70,161 +70,17 @@ def init_services():
             historical_data_finder, feat_data_extractor)
 
 def main():
-    # Enterprise-grade header with enhanced visual design
+    # Clean, modern header
     st.markdown("""
-    <div style="
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 25%, #3b82f6 50%, #06b6d4 75%, #10b981 100%);
-        background-size: 400% 400%;
-        animation: gradientShift 8s ease infinite;
-        color: white;
-        padding: 0;
-        margin: -1rem -1rem 2rem -1rem;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 8px 40px rgba(30, 58, 138, 0.25), 0 4px 20px rgba(6, 182, 212, 0.15);
-    ">
-        <!-- Subtle background pattern -->
-        <div style="
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: 
-                radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(255,255,255,0.05) 0%, transparent 50%);
-            pointer-events: none;
-        "></div>
-
-        <!-- Header content -->
-        <div style="
-            position: relative;
-            z-index: 1;
-            padding: 2rem 2rem 1.5rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        ">
-            <!-- Top bar with logo and title -->
-            <div style="
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: 1.5rem;
-                flex-wrap: wrap;
-                gap: 1rem;
-            ">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <div style="
-                        background: rgba(255,255,255,0.15);
-                        padding: 0.75rem;
-                        border-radius: 12px;
-                        backdrop-filter: blur(10px);
-                    ">
-                        <span style="font-size: 2rem;">🐟</span>
-                    </div>
-                    <div>
-                        <h1 style="
-                            margin: 0;
-                            font-size: clamp(1.75rem, 4vw, 2.5rem);
-                            font-weight: 700;
-                            font-family: 'Inter', sans-serif;
-                            letter-spacing: -0.025em;
-                            line-height: 1.1;
-                        ">Hawaii Fish Auction Analytics</h1>
-                        <p style="
-                            margin: 0.25rem 0 0 0;
-                            font-size: clamp(0.9rem, 2vw, 1.1rem);
-                            opacity: 0.9;
-                            font-weight: 400;
-                        ">Enterprise Price Intelligence Platform</p>
-                    </div>
-                </div>
-
-                <!-- Status indicators -->
-                <div style="
-                    display: flex;
-                    gap: 0.75rem;
-                    align-items: center;
-                    flex-wrap: wrap;
-                ">
-                    <div style="
-                        background: rgba(16, 185, 129, 0.2);
-                        border: 1px solid rgba(16, 185, 129, 0.3);
-                        padding: 0.5rem 1rem;
-                        border-radius: 20px;
-                        font-size: 0.85rem;
-                        font-weight: 500;
-                        backdrop-filter: blur(10px);
-                    ">
-                        <span style="color: #10b981;">●</span> System Active
-                    </div>
-                    <div style="
-                        background: rgba(59, 130, 246, 0.2);
-                        border: 1px solid rgba(59, 130, 246, 0.3);
-                        padding: 0.5rem 1rem;
-                        border-radius: 20px;
-                        font-size: 0.85rem;
-                        font-weight: 500;
-                        backdrop-filter: blur(10px);
-                    ">
-                        <span style="color: #3b82f6;">●</span> AI Analytics
-                    </div>
-                </div>
-            </div>
-
-            <!-- Breadcrumb and key metrics bar -->
-            <div style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding-top: 1rem;
-                border-top: 1px solid rgba(255,255,255,0.2);
-                flex-wrap: wrap;
-                gap: 1rem;
-            ">
-                <div style="
-                    font-size: 0.9rem;
-                    opacity: 0.8;
-                    display: flex;
-                    align-items: center;
-                    gap: 0.5rem;
-                ">
-                    <span>Dashboard</span>
-                    <span>›</span>
-                    <span>Price Intelligence</span>
-                    <span>›</span>
-                    <span style="color: #fbbf24;">Live Session</span>
-                </div>
-
-                <div style="
-                    display: flex;
-                    gap: 2rem;
-                    font-size: 0.85rem;
-                    opacity: 0.9;
-                ">
-                    <div style="text-align: center;">
-                        <div style="font-weight: 600; font-size: 1.1rem;">156</div>
-                        <div style="opacity: 0.8;">Predictions</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="font-weight: 600; font-size: 1.1rem;">72%</div>
-                        <div style="opacity: 0.8;">Accuracy</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="font-weight: 600; font-size: 1.1rem;">$2.3M</div>
-                        <div style="opacity: 0.8;">Volume Analyzed</div>
-                    </div>
-                </div>
-            </div>
+    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 25%, #3b82f6 50%, #06b6d4 75%, #10b981 100%); color: white; padding: 2rem; border-radius: 16px; margin-bottom: 2rem; text-align: center;">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">🐟</div>
+        <h1 style="margin: 0; font-size: 2.5rem; font-weight: 700;">Hawaii Fish Auction Analytics</h1>
+        <p style="margin: 0.5rem 0; font-size: 1.1rem; opacity: 0.9;">Enterprise Price Intelligence Platform</p>
+        <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1rem;">
+            <div style="background: rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">System Active</div>
+            <div style="background: rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem;">AI Analytics</div>
         </div>
     </div>
-    <style>
-    @keyframes gradientShift {
-        0% { background-position: 0% 50%; }
-        50% { background-position: 100% 50%; }
-        100% { background-position: 0% 50%; }
-    }
-    </style>
     """, unsafe_allow_html=True)
 
     (data_manager, prediction_model, weather_service, ocean_service, 
