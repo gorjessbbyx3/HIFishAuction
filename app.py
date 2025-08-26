@@ -58,7 +58,7 @@ def init_services():
         web_search_service = WebSearchService() # Initialize web search service
     except:
         web_search_service = None
-    
+
     try:
         dlnr_hawaii = DLNRHawaiiIntegration() # Initialize DLNR integration
     except:
@@ -1287,8 +1287,8 @@ def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, 
     st.markdown("""
     ### 🎯 For Hawaii Fish Auction Customers
 
-    This system integrates multiple data sources to help you make smarter purchasing decisions at the Honolulu Fish Auction. 
-    Understanding our data sources helps you trust the predictions and recommendations.
+    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
+    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
     """)
 
     # Display data status banner
@@ -1299,16 +1299,54 @@ def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, 
     # Import comprehensive dashboard
     try:
         from comprehensive_data_dashboard import display_comprehensive_data_status, display_data_integration_capabilities
+        display_comprehensive_data_status(ecosystem_data, global_analyzer, undercurrent_api, longline_data)
+
+        st.divider()
+
+        display_data_integration_capabilities()
     except ImportError:
-        def display_comprehensive_data_status(*args):
-            st.info("Data dashboard temporarily unavailable")
-        def display_data_integration_capabilities():
-            st.info("Integration capabilities display temporarily unavailable")
-    display_comprehensive_data_status(ecosystem_data, global_analyzer, undercurrent_api, longline_data)
+        st.info("Data dashboard temporarily unavailable")
 
-    st.divider()
+        # Fallback data integration display
+        st.markdown("### 🔗 Data Integration Capabilities")
 
-    display_data_integration_capabilities()
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.markdown("#### Available Data Sources")
+            st.markdown("""
+            **NOAA Sources:**
+            - Weather Service API
+            - CoastWatch Ocean Data
+            - FEAT Performance Indicators
+            - Hawaii Longline Logbook Data
+
+            **Hawaii DLNR:**
+            - Commercial fishing statistics
+            - Dealer purchase reports
+            - Catch data and fleet information
+
+            **Global Markets:**
+            - Undercurrent News Pricing
+            - Global market analysis
+            """)
+
+        with col2:
+            st.markdown("#### Integration Benefits")
+            st.markdown("""
+            **Enhanced Predictions:**
+            - Real fishing fleet data
+            - Official catch statistics
+            - Government-verified data sources
+            - Comprehensive market analysis
+
+            **Strategic Insights:**
+            - Supply chain analysis
+            - Market position assessment
+            - Hawaii-specific patterns
+            """)
+    except Exception as e:
+        st.error(f"Error loading data dashboard: {str(e)}")
 
 def display_data_status_banner_detailed():
     """Display detailed data integration status"""
