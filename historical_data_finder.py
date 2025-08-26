@@ -38,9 +38,6 @@ class HistoricalDataFinder:
                 'url': 'http://www.wpacfin.org/',
                 'description': 'Western Pacific Fishery Information Network',
                 'data_types': ['fishery statistics', 'economic data', 'fleet information']
-            }
-        }
-                'data_types': ['purchase reports', 'dealer data', 'price summaries']
             },
             'data_gov_fisheries': {
                 'url': 'https://catalog.data.gov/dataset?organization=noaa-gov&tags=fisheries&q=hawaii',
