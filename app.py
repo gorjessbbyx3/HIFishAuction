@@ -20,6 +20,7 @@ import time
 from historical_data_finder import HistoricalDataFinder
 from feat_data_extractor import FEATDataExtractor
 from web_search_service import WebSearchService # Import the new service
+from dlnr_hawaii import DLNRHawaiiIntegration # Import DLNR integration
 
 # Page configuration
 st.set_page_config(
@@ -54,6 +55,7 @@ def init_services():
     ocean_service = OceanService()
     groq_service = GroqService()
     web_search_service = WebSearchService() # Initialize web search service
+    dlnr_hawaii = DLNRHawaiiIntegration() # Initialize DLNR integration
 
     # Enhanced data integration services
     ecosystem_data = PacificEcosystemDataIntegration()
@@ -66,7 +68,7 @@ def init_services():
     feat_data_extractor = FEATDataExtractor()
 
     return (data_manager, prediction_model, weather_service, ocean_service, 
-            groq_service, web_search_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
+            groq_service, web_search_service, dlnr_hawaii, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
             historical_data_finder, feat_data_extractor)
 
 def main():
@@ -84,7 +86,7 @@ def main():
     """, unsafe_allow_html=True)
 
     (data_manager, prediction_model, weather_service, ocean_service, 
-     groq_service, web_search_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
+     groq_service, web_search_service, dlnr_hawaii, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
     # System status with data integration info
@@ -92,23 +94,23 @@ def main():
 
     # Create a compact status indicator
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         if historical_data is not None and not historical_data.empty:
             st.success(f"✅ {len(historical_data):,} Records")
         else:
             st.error("❌ No Data")
-    
+
     with col2:
         groq_key = os.getenv('GROQ_API_KEY')
         if groq_key:
             st.success("✅ AI Active")
         else:
             st.warning("⚠️ AI Offline")
-    
+
     with col3:
         st.info("🌊 NOAA Connected")
-    
+
     with col4:
         st.info("📊 Models Ready")
 
@@ -1071,6 +1073,51 @@ def display_system_analytics_tab(data_manager, ecosystem_data, global_analyzer, 
 
         st.divider()
 
+        # DLNR Hawaii Data Integration
+        st.subheader("🏝️ Hawaii DLNR Fisheries Data")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.markdown("**Official Government Data Sources**")
+            dlnr_status = dlnr_hawaii.check_data_availability()
+
+            for source_name, status_data in dlnr_status.items():
+                status = status_data.get('status', 'Unknown')
+                links_found = status_data.get('data_links_found', 0)
+
+                if status == 'Accessible':
+                    st.success(f"✅ {source_name.replace('_', ' ').title()}")
+                    st.caption(f"{links_found} data files found")
+                else:
+                    st.warning(f"⚠️ {source_name.replace('_', ' ').title()}")
+                    st.caption(f"Status: {status}")
+
+        with col2:
+            st.markdown("**Available Data Types**")
+            st.markdown("""
+            - Commercial catch statistics
+            - Dealer purchase reports
+            - Fleet activity data
+            - Species-specific landings
+            - Seasonal fishing patterns
+            - Official price monitoring
+            """)
+
+            if st.button("🔄 Check DLNR Data Availability"):
+                with st.spinner("Checking Hawaii DLNR data sources..."):
+                    dlnr_status = dlnr_hawaii.check_data_availability()
+                    accessible_count = sum(1 for s in dlnr_status.values() if s.get('status') == 'Accessible')
+                    st.success(f"Found {accessible_count} accessible DLNR data sources")
+                    st.rerun()
+
+        st.divider()
+
+        # Integration capabilities
+        display_data_integration_capabilities()
+
+        st.divider()
+
         # Historical trends
         st.subheader("📊 Historical Price Trends")
 
@@ -1886,7 +1933,7 @@ def display_data_status_banner(data_manager, weather_service, ocean_service):
             st.caption("API key required")
 
     with col4:
-        # Check Historical Data with enhanced status
+        # Check Historical Data
         historical_data = data_manager.get_historical_price_data()
         if historical_data is not None and not historical_data.empty:
             st.success("✅ Historical Data")
