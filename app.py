@@ -96,30 +96,9 @@ def main():
      groq_service, web_search_service, dlnr_hawaii, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
      historical_data_finder, feat_data_extractor) = init_services()
 
-    # System status with data integration info
+    # Get system data for footer status (moved status indicators to footer)
     historical_data = data_manager.get_historical_price_data()
-
-    # Create a compact status indicator
-    col1, col2, col3, col4 = st.columns(4)
-
-    with col1:
-        if historical_data is not None and not historical_data.empty:
-            st.success(f"✅ {len(historical_data):,} Records")
-        else:
-            st.error("❌ No Data")
-
-    with col2:
-        groq_key = os.getenv('GROQ_API_KEY')
-        if groq_key:
-            st.success("✅ AI Active")
-        else:
-            st.warning("⚠️ AI Offline")
-
-    with col3:
-        st.info("🌊 NOAA Connected")
-
-    with col4:
-        st.info("📊 Models Ready")
+    groq_key = os.getenv('GROQ_API_KEY')
 
     # Enterprise control panel
     st.markdown("""
@@ -1572,12 +1551,18 @@ def show_historical_data_sources():
     if st.button("Initiate UFA Data Access Request"):
         st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
 
-# Enhanced modern footer
+# Enhanced modern footer with system status
     st.markdown("---")
-    st.markdown("""
+    
+    # Create compact system status for footer
+    data_status = "✅" if historical_data is not None and not historical_data.empty else "❌"
+    data_count = f"{len(historical_data):,}" if historical_data is not None and not historical_data.empty else "0"
+    ai_status = "✅" if groq_key else "⚠️"
+    
+    st.markdown(f"""
     <div style="
         text-align: center;
-        padding: 3rem 2rem;
+        padding: 2rem 1.5rem;
         background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
         border-radius: 24px;
         margin-top: 3rem;
@@ -1586,10 +1571,10 @@ def show_historical_data_sources():
         border: 1px solid rgba(255,255,255,0.2);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
     ">
-        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏝️</div>
+        <div style="font-size: 2rem; margin-bottom: 1rem;">🏝️</div>
         <h3 style="
             margin: 0 0 1rem 0; 
-            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-size: clamp(1.1rem, 2.5vw, 1.3rem);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -1602,43 +1587,61 @@ def show_historical_data_sources():
             display: flex; 
             justify-content: center; 
             align-items: center; 
-            gap: 2rem; 
-            margin-bottom: 1rem;
+            gap: 1.5rem; 
+            margin-bottom: 1.5rem;
             flex-wrap: wrap;
         ">
             <div style="
                 background: rgba(16, 185, 129, 0.1); 
-                padding: 0.5rem 1rem; 
+                padding: 0.4rem 0.8rem; 
                 border-radius: 50px; 
-                font-size: 0.9rem;
+                font-size: 0.8rem;
                 font-weight: 500;
             ">
                 🌊 NOAA Data Integration
             </div>
             <div style="
                 background: rgba(102, 126, 234, 0.1); 
-                padding: 0.5rem 1rem; 
+                padding: 0.4rem 0.8rem; 
                 border-radius: 50px; 
-                font-size: 0.9rem;
+                font-size: 0.8rem;
                 font-weight: 500;
             ">
                 🤖 AI-Powered Analytics
             </div>
             <div style="
                 background: rgba(245, 158, 11, 0.1); 
-                padding: 0.5rem 1rem; 
+                padding: 0.4rem 0.8rem; 
                 border-radius: 50px; 
-                font-size: 0.9rem;
+                font-size: 0.8rem;
                 font-weight: 500;
             ">
                 📊 Real-time Predictions
             </div>
         </div>
+        
+        <!-- Compact System Status -->
+        <div style="
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 1rem; 
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        ">
+            <span>{data_status} Data: {data_count} records</span>
+            <span>{ai_status} AI: {"Active" if groq_key else "Offline"}</span>
+            <span>🌊 NOAA: Connected</span>
+            <span>📊 Models: Ready</span>
+        </div>
+        
         <p style="
             margin: 0; 
-            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            font-size: clamp(0.8rem, 1.8vw, 0.9rem);
             opacity: 0.8;
-            line-height: 1.5;
+            line-height: 1.4;
         ">
             Empowering smarter purchasing decisions through data science and market intelligence
         </p>
