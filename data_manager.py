@@ -222,43 +222,35 @@ class DataManager:
             },
             'bigeye_tuna': {
                 'volatility': 0.18,
+                'wind_sensitivity': 0.7,
+                'storm_impact': 0.85,
+                'base_price': 15.20,
+                'market_grade': 'High-fat premium',
+                'optimal_sst_range': [18, 24]
+            },
+            'blue_marlin': {
+                'volatility': 0.30,
+                'wind_sensitivity': 0.85,
+                'storm_impact': 0.9,
+                'base_price': 22.00,
+                'market_grade': 'Trophy premium',
+                'optimal_sst_range': [25, 29]
+            },
+            'opah': {
+                'volatility': 0.25,
                 'wind_sensitivity': 0.6,
                 'storm_impact': 0.7,
-                'base_price': 15.75,
-                'market_grade': 'High-fat premium',
-                'optimal_sst_range': [22, 26]
+                'base_price': 18.50,
+                'market_grade': 'Premium specialty',
+                'optimal_sst_range': [20, 26]
             },
             'mahi_mahi': {
                 'volatility': 0.22,
                 'wind_sensitivity': 0.9,
                 'storm_impact': 0.95,
-                'base_price': 8.25,
+                'base_price': 8.75,
                 'market_grade': 'Restaurant favorite',
-                'optimal_sst_range': [25, 29]
-            },
-            'opah': {
-                'volatility': 0.25,
-                'wind_sensitivity': 0.7,
-                'storm_impact': 0.8,
-                'base_price': 6.75,
-                'market_grade': 'Versatile white fish',
-                'optimal_sst_range': [20, 25]
-            },
-            'marlin': {
-                'volatility': 0.30,
-                'wind_sensitivity': 0.8,
-                'storm_impact': 0.9,
-                'base_price': 10.50,
-                'market_grade': 'Sport fish premium',
-                'optimal_sst_range': [24, 28]
-            },
-            'ono': {
-                'volatility': 0.20,
-                'wind_sensitivity': 0.8,
-                'storm_impact': 0.9,
-                'base_price': 14.25,
-                'market_grade': 'White meat delicacy',
-                'optimal_sst_range': [25, 29]
+                'optimal_sst_range': [26, 30]
             },
             'swordfish': {
                 'volatility': 0.16,
@@ -266,23 +258,23 @@ class DataManager:
                 'storm_impact': 0.7,
                 'base_price': 13.75,
                 'market_grade': 'Steakhouse favorite',
-                'optimal_sst_range': [22, 27]
+                'optimal_sst_range': [18, 25]
             },
-            'moonfish': {
+            'monchong': {
                 'volatility': 0.28,
-                'wind_sensitivity': 0.8,
-                'storm_impact': 0.85,
-                'base_price': 7.50,
-                'market_grade': 'Local specialty',
-                'optimal_sst_range': [24, 28]
+                'wind_sensitivity': 0.7,
+                'storm_impact': 0.8,
+                'base_price': 16.25,
+                'market_grade': 'Deep water specialty',
+                'optimal_sst_range': [20, 24]
             },
-            'striped_marlin': {
-                'volatility': 0.32,
-                'wind_sensitivity': 0.85,
+            'wahoo': {
+                'volatility': 0.20,
+                'wind_sensitivity': 0.8,
                 'storm_impact': 0.9,
-                'base_price': 9.75,
-                'market_grade': 'Seasonal catch',
-                'optimal_sst_range': [23, 27]
+                'base_price': 14.25,
+                'market_grade': 'White meat delicacy',
+                'optimal_sst_range': [25, 29]
             }
         }
 
@@ -448,8 +440,8 @@ class DataManager:
         try:
             # Create demo comparison data
             species_list = [
-                "Yellowfin Tuna", "Bigeye Tuna", "Mahi-mahi", 
-                "Opah", "Marlin", "Ono"
+                "Yellowfin Tuna", "Bigeye Tuna", "Blue Marlin", 
+                "Opah", "Mahi-mahi", "Swordfish", "Monchong", "Wahoo"
             ]
 
             comparison_data = []
@@ -463,12 +455,14 @@ class DataManager:
                 else:
                     # Default prices by species
                     default_prices = {
-                        'yellowfin_tuna': 13.50,
+                        'yellowfin_tuna': 12.50,
                         'bigeye_tuna': 15.20,
-                        'mahi_mahi': 9.80,
-                        'opah': 11.40,
-                        'marlin': 8.75,
-                        'ono': 12.60
+                        'blue_marlin': 22.00,
+                        'opah': 18.50,
+                        'mahi_mahi': 8.75,
+                        'swordfish': 13.75,
+                        'monchong': 16.25,
+                        'wahoo': 14.25
                     }
                     base_price = default_prices.get(species_key, 12.50)
 

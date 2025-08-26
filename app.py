@@ -220,10 +220,8 @@ def main():
         # Load saved species list from session state
         if 'custom_species_list' not in st.session_state:
             st.session_state.custom_species_list = [
-                "Yellowfin Tuna (Ahi)", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin", 
-                "Ono (Wahoo)", "Swordfish", "Moonfish", "Striped Marlin", "Skipjack Tuna",
-                "Albacore Tuna", "Blue Marlin", "Striped Marlin", "Shortbill Spearfish",
-                "Broadbill Swordfish", "Oilfish", "Escolar", "Pink Snapper", "Deep Sea Red Snapper"
+                "Yellowfin Tuna", "Bigeye Tuna", "Blue Marlin", "Opah", 
+                "Mahi-mahi", "Swordfish", "Monchong", "Wahoo"
             ]
 
         # Species input method selection
