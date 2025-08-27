@@ -23,6 +23,8 @@ from web_search_service import WebSearchService # Import the new service
 from dlnr_hawaii_integration import DLNRHawaiiIntegration # Import DLNR integration
 # Import the new AI data gathering system
 from ai_data_gathering_system import AIDataGatheringSystem
+# Import the new NOAA regulatory integration
+from noaa_regulatory_integration import NOAARegulatoryIntegration
 
 # Page configuration
 st.set_page_config(
@@ -454,6 +456,41 @@ def main():
 
     with tab5:
         display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
+
+    # Sidebar for AI and Regulatory analysis
+    with st.sidebar:
+        st.subheader("🤖 AI Data Gathering")
+        if st.button("Run Data Collection", key="ai_gather"):
+            with st.spinner("Gathering market intelligence..."):
+                ai_system = AIDataGatheringSystem()
+                results = ai_system.run_comprehensive_analysis()
+                st.success("✅ Data collection complete!")
+
+                # Display key findings
+                if results and len(results) > 0:
+                    st.write("**Key Findings:**")
+                    for i, result in enumerate(results[:3]):
+                        if isinstance(result, dict) and 'summary' in result:
+                            st.write(f"• {result['summary']}")
+                        elif isinstance(result, str):
+                            st.write(f"• {result}")
+                        else:
+                            st.write(f"• Analysis result {i+1}")
+
+        st.subheader("🏛️ Regulatory Analysis")
+        regulation_url = st.text_input("NOAA Regulation URL:", 
+                                     value="https://downloads.regulations.gov/NOAA-NMFS-2021-0044-0003/content.pdf",
+                                     help="Enter a regulations.gov document URL")
+
+        if st.button("Analyze Regulation", key="analyze_reg"):
+            if regulation_url:
+                with st.spinner("Analyzing regulatory document..."):
+                    regulatory_system = NOAARegulatoryIntegration()
+                    analysis = regulatory_system.process_regulation_url(regulation_url)
+                    st.text_area("Regulatory Analysis:", analysis, height=300)
+            else:
+                st.warning("Please enter a regulation URL")
+
 
 def display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service): # Added web_search_service
     st.header("🎯 Price Predictions & Recommendations")
@@ -1781,7 +1818,7 @@ def generate_ai_recommendation(prediction, investment_amount):
             'reasoning': f"AI Analysis: Stable market conditions predicted. {direction.title()} trend with moderate confidence."
         }
 
-def generate_recommendation(prediction, investment_amount, current_conditions):
+def generate_recommendation(prediction, investment_amount):
     """Legacy function - redirects to AI recommendation"""
     return generate_ai_recommendation(prediction, investment_amount)
 
@@ -2084,7 +2121,7 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
         st.markdown("**Source Discovery**")
         source_count = ai_data_gatherer.get_identified_source_count()
         st.metric("Data Sources", source_count, delta=f"+{source_count//10} this week")
-        
+
         if st.button("🔍 Deep Source Scan", key="scan_sources", type="primary"):
             with st.spinner("AI scanning for new data sources..."):
                 ai_data_gatherer.scan_for_new_sources()
@@ -2095,7 +2132,7 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
         st.markdown("**Data Collection**")
         data_count = ai_data_gatherer.get_gathered_data_count()
         st.metric("Data Points", data_count, delta=f"+{data_count//20} today")
-        
+
         if st.button("📊 Gather Intelligence", key="gather_data", type="primary"):
             with st.spinner("AI gathering market intelligence..."):
                 ai_data_gatherer.gather_data()
@@ -2106,7 +2143,7 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
         st.markdown("**Integration Status**")
         integration_status = ai_data_gatherer.get_integration_status()
         st.metric("Integration", f"{integration_status['progress']:.0f}%")
-        
+
         if integration_status['status'] == 'completed':
             st.success("✅ Fully Integrated")
         elif integration_status['status'] == 'in_progress':
@@ -2117,7 +2154,7 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
     with col4:
         st.markdown("**AI Analysis**")
         st.metric("Confidence", "87%", delta="+5% vs yesterday")
-        
+
         if st.button("🧠 Generate Report", key="ai_report"):
             st.success("✅ AI market report generated!")
 
@@ -2128,56 +2165,56 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
 
     # Advanced Market Intelligence Analysis
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.markdown("**🎯 Advanced Market Analysis**")
-        
+
         selected_species = st.selectbox(
             "Select species for intelligence analysis:",
             ["Yellowfin Tuna", "Bigeye Tuna", "Mahi-mahi", "Opah", "Marlin"],
             key="intelligence_species"
         )
-        
+
         if st.button("🤖 Generate AI Market Intelligence", key="generate_intelligence"):
             with st.spinner(f"AI analyzing market intelligence for {selected_species}..."):
                 intelligence = ai_data_gatherer.advanced_market_intelligence(selected_species)
-                
+
                 if 'error' not in intelligence:
                     st.success("✅ AI Market Intelligence Generated")
-                    
+
                     with st.expander("📊 Market Analysis", expanded=True):
                         market_analysis = intelligence.get('market_analysis', {})
                         st.markdown(f"**Current Conditions:** {market_analysis.get('current_conditions', 'N/A')}")
                         st.markdown(f"**Market Sentiment:** {market_analysis.get('market_sentiment', 'N/A')}")
-                        
+
                         price_drivers = market_analysis.get('price_drivers', [])
                         if price_drivers:
                             st.markdown("**Key Price Drivers:**")
                             for driver in price_drivers:
                                 st.markdown(f"• {driver}")
-                    
+
                     with st.expander("🔗 Supply Chain Insights"):
                         supply_insights = intelligence.get('supply_chain_insights', {})
                         st.markdown(f"**Supply Status:** {supply_insights.get('supply_status', 'N/A')}")
-                        
+
                         suppliers = supply_insights.get('key_suppliers', [])
                         if suppliers:
                             st.markdown("**Key Suppliers:**")
                             for supplier in suppliers:
                                 st.markdown(f"• {supplier}")
-                    
+
                     with st.expander("📈 Price Trend Analysis"):
                         trend_analysis = intelligence.get('price_trend_analysis', {})
                         st.markdown(f"**Short-term Outlook:** {trend_analysis.get('short_term_outlook', 'N/A')}")
                         st.markdown(f"**Seasonal Factors:** {trend_analysis.get('seasonal_factors', 'N/A')}")
                         st.markdown(f"**Volatility:** {trend_analysis.get('volatility_assessment', 'N/A')}")
-                    
+
                     with st.expander("⚠️ Risk Assessment"):
                         risk_assessment = intelligence.get('risk_assessment', {})
                         st.markdown(f"**Weather Risk:** {risk_assessment.get('weather_risk', 'N/A')}")
                         st.markdown(f"**Supply Risk:** {risk_assessment.get('supply_risk', 'N/A')}")
                         st.markdown(f"**Market Risk:** {risk_assessment.get('market_risk', 'N/A')}")
-                    
+
                     with st.expander("💡 AI Recommendations"):
                         recommendations = intelligence.get('recommendations', [])
                         if recommendations:
@@ -2185,28 +2222,28 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
                                 st.markdown(f"{i}. {rec}")
                         else:
                             st.markdown("No specific recommendations at this time.")
-                    
+
                     # Confidence score
                     confidence = intelligence.get('confidence_score', 0.0)
                     st.metric("AI Confidence Level", f"{confidence*100:.0f}%")
-                    
+
                 else:
                     st.error(f"Error generating intelligence: {intelligence['error']}")
 
     with col2:
         st.markdown("**🌐 Live Data Source Monitoring**")
-        
+
         monitored_sources = ai_data_gatherer.get_monitored_sources()
-        
+
         for source, data in monitored_sources.items():
             source_name = source.replace('_', ' ').title()
-            
+
             # Create a card-like display for each source
             with st.container():
                 st.markdown(f"##### {source_name}")
-                
+
                 col_a, col_b = st.columns([2, 1])
-                
+
                 with col_a:
                     trend = data.get('trend', 'N/A')
                     if 'increasing' in trend.lower() or 'above' in trend.lower():
@@ -2215,10 +2252,10 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
                         st.warning(f"📉 {trend}")
                     else:
                         st.info(f"📊 {trend}")
-                    
+
                     if 'key_insights' in data:
                         st.caption(f"💡 {data['key_insights']}")
-                
+
                 with col_b:
                     data_quality = data.get('data_quality', 'Unknown')
                     if data_quality == 'Very High':
@@ -2227,10 +2264,10 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
                         st.info(f"🔵 {data_quality}")
                     else:
                         st.warning(f"🟡 {data_quality}")
-                    
+
                     update_freq = data.get('update_frequency', 'Unknown')
                     st.caption(f"🔄 {update_freq}")
-                
+
                 st.caption(f"🕒 Updated: {data.get('last_updated', 'N/A')}")
                 st.markdown("---")
 
@@ -2240,23 +2277,23 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
     st.subheader("⚙️ AI Data Gathering Configuration")
 
     col1, col2 = st.columns(2)
-    
+
     with col1:
         st.markdown("**🎯 Data Collection Focus**")
-        
+
         focus_areas = st.multiselect(
             "AI collection priorities:",
             ["Government Fisheries Data", "Global Market Prices", "Weather & Ocean Conditions", 
              "Research Publications", "Trade Organization Reports", "Financial Market Indicators"],
             default=["Government Fisheries Data", "Global Market Prices", "Weather & Ocean Conditions"]
         )
-        
+
         monitoring_intensity = st.selectbox(
             "Monitoring intensity:",
             ["Light", "Moderate", "Intensive", "Maximum"],
             index=2
         )
-        
+
         st.markdown("**🔍 Search Keywords**")
         keywords = st.text_area(
             "Custom keywords (one per line):",
@@ -2266,17 +2303,17 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
 
     with col2:
         st.markdown("**🤖 AI Behavior Settings**")
-        
+
         auto_discovery = st.checkbox("Enable autonomous source discovery", value=True)
         real_time_monitoring = st.checkbox("Real-time data monitoring", value=True)
         ai_analysis = st.checkbox("Continuous AI analysis", value=True)
         alert_system = st.checkbox("Price alert system", value=False)
-        
+
         st.markdown("**📊 Data Quality Settings**")
-        
+
         min_quality_threshold = st.slider("Minimum data quality threshold:", 0.0, 1.0, 0.7, 0.1)
         max_sources_per_scan = st.number_input("Max sources per scan:", min_value=5, max_value=100, value=25)
-        
+
         st.markdown("**🕐 Update Frequency**")
         update_frequency = st.selectbox(
             "Data collection frequency:",
@@ -2286,27 +2323,27 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
 
     # Save Configuration
     col1, col2, col3 = st.columns(3)
-    
+
     with col1:
         if st.button("💾 Save AI Configuration", type="primary"):
             st.success("✅ AI configuration saved successfully!")
-            
+
     with col2:
         if st.button("🔄 Reset to Defaults"):
             st.info("🔄 Configuration reset to default values.")
-            
+
     with col3:
         if st.button("📤 Export Settings"):
             st.success("📤 Settings exported for backup.")
 
     # System Status Footer
     st.divider()
-    
+
     status = ai_data_gatherer.get_comprehensive_data_status()
-    
+
     st.markdown("**🔧 System Status:**")
     col1, col2, col3, col4 = st.columns(4)
-    
+
     with col1:
         st.metric("Active Sources", status['active_sources'])
     with col2:
