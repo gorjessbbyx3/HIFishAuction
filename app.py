@@ -450,8 +450,8 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
 
         st.divider()
 
-        # Global price context from AI analysis
-        st.subheader("🌍 Global Market Context")
+        # Honolulu auction context from AI analysis
+        st.subheader("🏝️ Honolulu Auction Context")
         try:
             # All prices and analysis come from AI analysis only
             ai_confidence = prediction.get('confidence', 0.5)
@@ -460,9 +460,9 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
             col1, col2 = st.columns(2)
 
             with col1:
-                st.markdown("**AI Market Analysis**")
+                st.markdown("**Honolulu Auction Analysis**")
                 st.metric("AI Confidence", f"{ai_confidence*100:.0f}%")
-                st.metric("Market Assessment", "AI-Based Analysis")
+                st.metric("Market Assessment", "Honolulu Auction Focused")
 
             with col2:
                 st.markdown("**AI Price Range**")
@@ -530,7 +530,7 @@ def display_predictions_tab(data_manager, prediction_model, selected_species, pr
 
         # AI-powered explanation
         if os.getenv("GROQ_API_KEY"):
-            st.subheader("🤖 AI Market Analysis")
+            st.subheader("🤖 Honolulu Auction AI Analysis")
             with st.expander("Get detailed explanation"):
                 ai_explanation = get_ai_explanation(prediction, current_conditions, selected_species)
                 st.markdown(ai_explanation)

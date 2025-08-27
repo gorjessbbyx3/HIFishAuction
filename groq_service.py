@@ -85,8 +85,9 @@ class GroqService:
                               species: str, trend: str) -> str:
         """Create analysis prompt for AI"""
         return f"""
-        Analyze the Hawaii fish auction market conditions for {species}:
+        Analyze the Honolulu fish auction market conditions for {species}:
 
+        Location: Honolulu Fish Auction (Keehi Lagoon, Honolulu, Hawaii)
         Weather: Wind {weather_data.get('wind_speed', 0)} knots, 
                 Waves {weather_data.get('wave_height', 0)} ft
         Ocean: SST {ocean_data.get('sea_surface_temp', 0)}°C, 
@@ -94,13 +95,15 @@ class GroqService:
         Current trend: {trend}
 
         Provide a brief market analysis focusing on how these conditions 
-        affect {species} availability and pricing.
+        specifically affect {species} availability and pricing at the Honolulu fish auction.
+        Consider the local fleet operations and buyer preferences at this specific auction location.
         """
 
     def _get_expert_system_prompt(self) -> str:
         """Get expert system prompt"""
-        return """You are a Hawaii fish market expert analyzing auction conditions. 
-        Focus on how environmental factors affect fish availability and pricing."""
+        return """You are a Honolulu fish auction expert analyzing market conditions at the Honolulu Fish Auction (Keehi Lagoon). 
+        Focus specifically on how environmental factors affect fish availability and pricing at this particular auction location.
+        Consider the local Hawaii longline fleet, pole and line vessels, and the specific buyer preferences at Honolulu's auction."""
 
     def analyze_with_groq(self, prompt: str, data: Dict) -> str:
         """General AI analysis using Groq API"""
@@ -116,7 +119,7 @@ class GroqService:
             api_data = {
                 "model": self.model,
                 "messages": [
-                    {"role": "system", "content": "You are an expert analyst for Hawaii fish market data and fisheries research."},
+                    {"role": "system", "content": "You are an expert analyst for the Honolulu fish auction market data and fisheries research, specifically focused on the Honolulu Fish Auction at Keehi Lagoon."},
                     {"role": "user", "content": prompt}
                 ],
                 "max_tokens": 1500,
