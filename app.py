@@ -152,7 +152,7 @@ def main():
     """, unsafe_allow_html=True)
 
     # Create control sections in columns
-    control_col1, control_col2, control_col3, control_col4, control_col5 = st.columns([1, 1, 1, 1, 1])
+    control_col1, control_col2, control_col3, control_col4 = st.columns([1, 1, 1, 1])
 
     with control_col1:
         st.markdown("""
@@ -446,42 +446,7 @@ def main():
         """, unsafe_allow_html=True)
         prediction_days = st.slider("Days ahead:", 1, 5, 3, label_visibility="collapsed")
 
-    with control_col5:
-        st.markdown("""
-        <div style="
-            background: white;
-            border-radius: 12px;
-            padding: 1rem;
-            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e2e8f0;
-        ">
-            <div style="
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-                margin-bottom: 0.5rem;
-            ">
-                <div style="
-                    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-                    color: white;
-                    padding: 0.4rem;
-                    border-radius: 6px;
-                    font-size: 0.9rem;
-                ">💰</div>
-                <div>
-                    <h4 style="margin: 0; color: #1e293b; font-weight: 600; font-size: 0.9rem;">Investment Amount</h4>
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        investment_amount = st.number_input(
-            "Amount ($):", 
-            min_value=100, 
-            max_value=100000, 
-            value=5000, 
-            step=100,
-            label_visibility="collapsed"
-        )
+    
 
     st.markdown("---")
 
@@ -489,7 +454,7 @@ def main():
     tab1, tab2, tab3, tab4, tab5 = st.tabs(["🎯 Price Predictions", "📊 Market Analysis", "🌊 Environmental Conditions", "📈 System Analytics", "🔍 AI Data Gathering"])
 
     with tab1:
-        display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service)
+        display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, 5000, global_analyzer, web_search_service)
 
     with tab2:
         display_market_analysis_tab(data_manager, prediction_model, groq_service, global_analyzer, web_search_service)
