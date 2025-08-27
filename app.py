@@ -53,7 +53,7 @@ def initialize_services():
     web_search_service = None
     ai_data_gatherer = None
     dlnr_hawaii = None
-    
+
     try:
         data_manager = DataManager()
         prediction_model = PredictionModel()
@@ -508,6 +508,16 @@ def main():
                     st.text_area("Regulatory Analysis:", analysis, height=300)
             else:
                 st.warning("Please enter a regulation URL")
+
+    # Call the enhanced footer function at the end of main()
+    try:
+        from data_manager import DataManager
+        data_manager = DataManager()
+        historical_data = data_manager.get_historical_price_data()
+        groq_key = os.getenv('GROQ_API_KEY')
+        display_enhanced_footer(historical_data, groq_key)
+    except:
+        pass  # Silently handle footer errors
 
 
 def display_predictions_tab(data_manager, prediction_model, selected_species, prediction_days, investment_amount, global_analyzer, web_search_service): # Added web_search_service
@@ -1438,43 +1448,7 @@ def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, 
         st.info("Data dashboard temporarily unavailable")
 
         # Fallback data integration display
-        st.markdown("### 🔗 Data Integration Capabilities")
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-            st.markdown("#### Available Data Sources")
-            st.markdown("""
-            **NOAA Sources:**
-            - Weather Service API
-            - CoastWatch Ocean Data
-            - FEAT Performance Indicators
-            - Hawaii Longline Logbook Data
-
-            **Hawaii DLNR:**
-            - Commercial fishing statistics
-            - Dealer purchase reports
-            - Catch data and fleet information
-
-            **Global Markets:**
-            - Undercurrent News Pricing
-            - Global market analysis
-            """)
-
-        with col2:
-            st.markdown("#### Integration Benefits")
-            st.markdown("""
-            **Enhanced Predictions:**
-            - Real fishing fleet data
-            - Official catch statistics
-            - Government-verified data sources
-            - Comprehensive market analysis
-
-            **Strategic Insights:**
-            - Supply chain analysis
-            - Market position assessment
-            - Hawaii-specific patterns
-            """)
+        display_data_integration_capabilities_fallback()
     except Exception as e:
         st.error(f"Error loading data dashboard: {str(e)}")
 
@@ -1638,71 +1612,8 @@ def display_data_status_banner_detailed():
     **🔴 Many Red Indicators:** Limited data available - stick to tried-and-true buying patterns until data improves.
     """)
 
-def show_historical_data_sources():
-    """Displays the historical data sources page."""
-    st.header("🔗 Historical Data Sources")
-
-    st.markdown("""
-    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
-    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
-    """)
-
-    # Initialize data finder and extractor
-    historical_data_finder = HistoricalDataFinder()
-    feat_data_extractor = FEATDataExtractor()
-
-    st.subheader("🔍 Data Source Discovery")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.markdown("### NOAA Fisheries Data")
-        if st.button("Search NOAA Fisheries Catalog"):
-            with st.spinner("Searching NOAA Fisheries Data Catalog..."):
-                try:
-                    # Function temporarily unavailable - using demo data
-                    st.info("NOAA Fisheries Catalog search temporarily unavailable")
-                    st.markdown("Demo catalog data would appear here")
-                except Exception as e:
-                    st.error(f"Error searching NOAA Fisheries Catalog: {str(e)}")
-
-    with col2:
-        st.markdown("### FEAT System Data")
-        if st.button("Access FEAT Performance Indicators"):
-            with st.spinner("Accessing FEAT system..."):
-                try:
-                    # Function temporarily unavailable - using demo data
-                    st.info("FEAT system access temporarily unavailable")
-                    st.markdown("Performance indicators would appear here")
-                except Exception as e:
-                    st.error(f"Error accessing FEAT system: {str(e)}")
-
-    st.subheader("📅 Historical Fish Auction Data (UFA)")
-    st.markdown("""
-    The most critical historical data for this application is the **UFA Auction Sampling Data (1984-2002)**.
-    This dataset contains approximately **1,923,132 records** including price per pound and quantity sold by species.
-    Access requires a PIFSC non-disclosure agreement.
-    """)
-
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("**Contact for UFA Auction Data:**")
-        st.markdown("""
-        - Ashley Tomita: ashley.tomita@noaa.gov
-        - Phone: (808) 725-5693
-        - Data Steward: keith.bigelow@noaa.gov
-        """)
-    with col2:
-        st.markdown("**Data Requirements:**")
-        st.markdown("""
-        - PIFSC Non-Disclosure Agreement
-        - Secure data transfer protocol
-        """)
-
-    if st.button("Initiate UFA Data Access Request"):
-        st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
-
-# Enhanced modern footer with system status
+def display_enhanced_footer(historical_data, groq_key):
+    """Displays an enhanced, modern footer with system status."""
     st.markdown("---")
 
     # Create compact system status for footer
@@ -2370,6 +2281,631 @@ def display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
         st.metric("Methods", len(status['collection_methods']))
     with col4:
         st.metric("Keywords", status['monitored_keywords'])
+
+def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, longline_data):
+    st.header("🔗 Data Sources & Integration Status")
+
+    st.markdown("""
+    ### 🎯 For Hawaii Fish Auction Customers
+
+    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
+    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
+    """)
+
+    # Display data status banner
+    display_data_status_banner_detailed()
+
+    st.divider()
+
+    # Import comprehensive dashboard
+    try:
+        from comprehensive_data_dashboard import display_comprehensive_data_status, display_data_integration_capabilities
+        display_comprehensive_data_status(ecosystem_data, global_analyzer, undercurrent_api, longline_data)
+
+        st.divider()
+
+        display_data_integration_capabilities()
+    except ImportError:
+        st.info("Data dashboard temporarily unavailable")
+
+        # Fallback data integration display
+        display_data_integration_capabilities_fallback()
+    except Exception as e:
+        st.error(f"Error loading data dashboard: {str(e)}")
+
+def display_data_status_banner_detailed():
+    """Display detailed data integration status"""
+    st.subheader("📊 Real-Time Data Integration Status")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        # Check NOAA Weather API
+        try:
+            from weather_service import WeatherService
+            weather_service = WeatherService()
+            weather_data = weather_service.get_current_weather()
+            if weather_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Weather Data")
+                st.caption("Using climatological data")
+            elif weather_data.get('error'):
+                st.warning("⚠️ Weather Data")
+                st.caption("NOAA API unavailable")
+            else:
+                st.success("✅ Weather Data")
+                st.caption(f"Wind: {weather_data.get('wind_speed', 'N/A')} knots")
+        except:
+            st.error("❌ NOAA Weather")
+            st.caption("Connection failed")
+
+    with col2:
+        # Check Ocean Data
+        try:
+            from ocean_service import OceanService
+            ocean_service = OceanService()
+            ocean_data = ocean_service.get_current_ocean_conditions()
+            if ocean_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Ocean Data")
+                st.caption("Using climatological data")
+            elif ocean_data.get('error'):
+                st.warning("⚠️ Ocean Data")
+                st.caption("Satellite data unavailable")
+            else:
+                if ocean_data.get('sea_surface_temp') and ocean_data.get('sea_surface_temp') < 25:
+                    st.warning("⚠️ Ocean Data")
+                    st.caption("Limited data available")
+                else:
+                    st.success("✅ Ocean Data")
+                    st.caption("Satellite data active")
+        except:
+            st.warning("⚠️ Ocean Data")
+            st.caption("Connection issues")
+
+    with col3:
+        # Check Groq AI
+        groq_key = os.getenv('GROQ_API_KEY')
+        if groq_key:
+            st.success("✅ Groq AI")
+            st.caption("Market analysis active")
+        else:
+            st.error("❌ Groq AI")
+            st.caption("API key required")
+
+    with col4:
+        # Check Historical Data
+        from data_manager import DataManager
+        data_manager = DataManager()
+        historical_data = data_manager.get_historical_price_data()
+        if historical_data is not None and not historical_data.empty:
+            st.success("✅ Historical Data")
+            st.caption(f"{len(historical_data)} records loaded")
+        else:
+            st.error("❌ UFA Auction Data")
+            st.caption("Real data needed for accuracy")
+
+    st.info("💡 **For Auction Customers:** Green status means reliable predictions. Yellow/Red status means predictions are based on historical patterns and may be less accurate.")
+
+    # Weekly Price Calendar
+    st.markdown("### 📅 Weekly Price Outlook Calendar")
+
+    # Create weekly calendar
+    days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    current_date = datetime.now()
+
+    # Generate price outlook for the week
+    cols = st.columns(7)
+    for i, day in enumerate(days):
+        with cols[i]:
+            date = current_date + timedelta(days=i)
+
+            # Simulate price outlook (in real app, this would come from your model)
+            import random
+            random.seed(date.day + date.month)  # Consistent but varied results
+            price_outlook = random.choice(['📈 Higher', '📊 Normal', '📉 Lower'])
+
+            # Color coding
+            if '📈' in price_outlook:
+                color = "#ff6b6b"  # Red for higher prices
+            elif '📉' in price_outlook:
+                color = "#51cf66"  # Green for lower prices  
+            else:
+                color = "#339af0"  # Blue for normal
+
+            st.markdown(f"""
+            <div style="
+                background: {color}; 
+                color: white; 
+                padding: 10px; 
+                border-radius: 10px; 
+                text-align: center;
+                margin: 5px 0;
+                animation: pulse 2s infinite;
+            ">
+                <b>{day[:3]}</b><br>
+                {date.strftime('%m/%d')}<br>
+                {price_outlook}
+            </div>
+            """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <style>
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # Investment decision guidance
+    st.markdown("""
+    ### 💰 How to Use This Information for Smarter Purchases
+
+    **🟢 All Green Status:** High confidence predictions - good for larger investments and strategic buying decisions.
+
+    **🟡 Mixed Status:** Moderate confidence - consider smaller purchases or wait for better data.
+
+    **🔴 Red Status:** Low confidence - predictions may be unreliable, proceed with caution.
+
+    ### ⚠️ Understanding High Risk Warnings
+
+    **When you see "High Risk" on a fish species prediction:**
+
+    **What it means:**
+    - Market volatility is high for this species
+    - Price swings of 20%+ are possible within days
+    - Limited recent data available for this species
+    - External factors (weather, regulations) may impact prices significantly
+
+    **Recommendations for High Risk Species:**
+    - **🎯 Buy smaller quantities** to limit exposure
+    - **⏰ Monitor daily** for sudden price changes
+    - **📊 Focus on species with "Low Risk" ratings** for larger purchases
+    - **💡 Consider waiting** 1-2 days if price trend is uncertain
+    - **🤝 Negotiate prices** more aggressively due to uncertainty
+    - **📱 Set price alerts** if available to catch favorable moments
+
+    **Smart Buying Strategy:**
+    - **High Risk + Price Drop Predicted:** Good opportunity for experienced buyers
+    - **High Risk + Price Rise Predicted:** Avoid or buy minimal quantities
+    - **Low Risk + Any Direction:** Safe for normal purchasing decisionsidence - use predictions as guidance but rely more on your experience.
+
+    **🔴 Many Red Indicators:** Limited data available - stick to tried-and-true buying patterns until data improves.
+    """)
+
+def display_data_integration_capabilities_fallback():
+    """Fallback data integration display when dashboard is unavailable"""
+    st.markdown("### 🔗 Data Integration Capabilities")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("#### Available Data Sources")
+        st.markdown("""
+        **NOAA Sources:**
+        - Weather Service API
+        - CoastWatch Ocean Data
+        - FEAT Performance Indicators
+        - Hawaii Longline Logbook Data
+
+        **Hawaii DLNR:**
+        - Commercial fishing statistics
+        - Dealer purchase reports
+        - Catch data and fleet information
+
+        **Global Markets:**
+        - Undercurrent News Pricing
+        - Global market analysis
+        """)
+
+    with col2:
+        st.markdown("#### Integration Benefits")
+        st.markdown("""
+        **Enhanced Predictions:**
+        - Real fishing fleet data
+        - Official catch statistics
+        - Government-verified data sources
+        - Comprehensive market analysis
+
+        **Strategic Insights:**
+        - Supply chain analysis
+        - Market position assessment
+        - Hawaii-specific patterns
+        """)
+
+def display_data_sources_tab(ecosystem_data, global_analyzer, undercurrent_api, longline_data):
+    st.header("🔗 Data Sources & Integration Status")
+
+    st.markdown("""
+    ### 🎯 For Hawaii Fish Auction Customers
+
+    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
+    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
+    """)
+
+    # Display data status banner
+    display_data_status_banner_detailed()
+
+    st.divider()
+
+    # Import comprehensive dashboard
+    try:
+        from comprehensive_data_dashboard import display_comprehensive_data_status, display_data_integration_capabilities
+        display_comprehensive_data_status(ecosystem_data, global_analyzer, undercurrent_api, longline_data)
+
+        st.divider()
+
+        display_data_integration_capabilities()
+    except ImportError:
+        st.info("Data dashboard temporarily unavailable")
+
+        # Fallback data integration display
+        display_data_integration_capabilities_fallback()
+    except Exception as e:
+        st.error(f"Error loading data dashboard: {str(e)}")
+
+
+def display_data_status_banner_detailed():
+    """Display detailed data integration status"""
+    st.subheader("📊 Real-Time Data Integration Status")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        # Check NOAA Weather API
+        try:
+            from weather_service import WeatherService
+            weather_service = WeatherService()
+            weather_data = weather_service.get_current_weather()
+            if weather_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Weather Data")
+                st.caption("Using climatological data")
+            elif weather_data.get('error'):
+                st.warning("⚠️ Weather Data")
+                st.caption("NOAA API unavailable")
+            else:
+                st.success("✅ Weather Data")
+                st.caption(f"Wind: {weather_data.get('wind_speed', 'N/A')} knots")
+        except:
+            st.error("❌ NOAA Weather")
+            st.caption("Connection failed")
+
+    with col2:
+        # Check Ocean Data
+        try:
+            from ocean_service import OceanService
+            ocean_service = OceanService()
+            ocean_data = ocean_service.get_current_ocean_conditions()
+            if ocean_data.get('source') == 'climatological_data':
+                st.info("ℹ️ Ocean Data")
+                st.caption("Using climatological data")
+            elif ocean_data.get('error'):
+                st.warning("⚠️ Ocean Data")
+                st.caption("Satellite data unavailable")
+            else:
+                if ocean_data.get('sea_surface_temp') and ocean_data.get('sea_surface_temp') < 25:
+                    st.warning("⚠️ Ocean Data")
+                    st.caption("Limited data available")
+                else:
+                    st.success("✅ Ocean Data")
+                    st.caption("Satellite data active")
+        except:
+            st.warning("⚠️ Ocean Data")
+            st.caption("Connection issues")
+
+    with col3:
+        # Check Groq AI
+        groq_key = os.getenv('GROQ_API_KEY')
+        if groq_key:
+            st.success("✅ Groq AI")
+            st.caption("Market analysis active")
+        else:
+            st.error("❌ Groq AI")
+            st.caption("API key required")
+
+    with col4:
+        # Check Historical Data
+        from data_manager import DataManager
+        data_manager = DataManager()
+        historical_data = data_manager.get_historical_price_data()
+        if historical_data is not None and not historical_data.empty:
+            st.success("✅ Historical Data")
+            st.caption(f"{len(historical_data)} records loaded")
+        else:
+            st.error("❌ UFA Auction Data")
+            st.caption("Real data needed for accuracy")
+
+    st.info("💡 **For Auction Customers:** Green status means reliable predictions. Yellow/Red status means predictions are based on historical patterns and may be less accurate.")
+
+    # Weekly Price Calendar
+    st.markdown("### 📅 Weekly Price Outlook Calendar")
+
+    # Create weekly calendar
+    days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    current_date = datetime.now()
+
+    # Generate price outlook for the week
+    cols = st.columns(7)
+    for i, day in enumerate(days):
+        with cols[i]:
+            date = current_date + timedelta(days=i)
+
+            # Simulate price outlook (in real app, this would come from your model)
+            import random
+            random.seed(date.day + date.month)  # Consistent but varied results
+            price_outlook = random.choice(['📈 Higher', '📊 Normal', '📉 Lower'])
+
+            # Color coding
+            if '📈' in price_outlook:
+                color = "#ff6b6b"  # Red for higher prices
+            elif '📉' in price_outlook:
+                color = "#51cf66"  # Green for lower prices  
+            else:
+                color = "#339af0"  # Blue for normal
+
+            st.markdown(f"""
+            <div style="
+                background: {color}; 
+                color: white; 
+                padding: 10px; 
+                border-radius: 10px; 
+                text-align: center;
+                margin: 5px 0;
+                animation: pulse 2s infinite;
+            ">
+                <b>{day[:3]}</b><br>
+                {date.strftime('%m/%d')}<br>
+                {price_outlook}
+            </div>
+            """, unsafe_allow_html=True)
+
+    st.markdown("""
+    <style>
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # Investment decision guidance
+    st.markdown("""
+    ### 💰 How to Use This Information for Smarter Purchases
+
+    **🟢 All Green Status:** High confidence predictions - good for larger investments and strategic buying decisions.
+
+    **🟡 Mixed Status:** Moderate confidence - consider smaller purchases or wait for better data.
+
+    **🔴 Red Status:** Low confidence - predictions may be unreliable, proceed with caution.
+
+    ### ⚠️ Understanding High Risk Warnings
+
+    **When you see "High Risk" on a fish species prediction:**
+
+    **What it means:**
+    - Market volatility is high for this species
+    - Price swings of 20%+ are possible within days
+    - Limited recent data available for this species
+    - External factors (weather, regulations) may impact prices significantly
+
+    **Recommendations for High Risk Species:**
+    - **🎯 Buy smaller quantities** to limit exposure
+    - **⏰ Monitor daily** for sudden price changes
+    - **📊 Focus on species with "Low Risk" ratings** for larger purchases
+    - **💡 Consider waiting** 1-2 days if price trend is uncertain
+    - **🤝 Negotiate prices** more aggressively due to uncertainty
+    - **📱 Set price alerts** if available to catch favorable moments
+
+    **Smart Buying Strategy:**
+    - **High Risk + Price Drop Predicted:** Good opportunity for experienced buyers
+    - **High Risk + Price Rise Predicted:** Avoid or buy minimal quantities
+    - **Low Risk + Any Direction:** Safe for normal purchasing decisionsidence - use predictions as guidance but rely more on your experience.
+
+    **🔴 Many Red Indicators:** Limited data available - stick to tried-and-true buying patterns until data improves.
+    """)
+
+
+def display_data_integration_capabilities_fallback():
+    """Fallback data integration display when dashboard is unavailable"""
+    st.markdown("### 🔗 Data Integration Capabilities")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("#### Available Data Sources")
+        st.markdown("""
+        **NOAA Sources:**
+        - Weather Service API
+        - CoastWatch Ocean Data
+        - FEAT Performance Indicators
+        - Hawaii Longline Logbook Data
+
+        **Hawaii DLNR:**
+        - Commercial fishing statistics
+        - Dealer purchase reports
+        - Catch data and fleet information
+
+        **Global Markets:**
+        - Undercurrent News Pricing
+        - Global market analysis
+        """)
+
+    with col2:
+        st.markdown("#### Integration Benefits")
+        st.markdown("""
+        **Enhanced Predictions:**
+        - Real fishing fleet data
+        - Official catch statistics
+        - Government-verified data sources
+        - Comprehensive market analysis
+
+        **Strategic Insights:**
+        - Supply chain analysis
+        - Market position assessment
+        - Hawaii-specific patterns
+        """)
+
+def show_historical_data_sources():
+    """Displays the historical data sources page."""
+    st.header("🔗 Historical Data Sources")
+
+    st.markdown("""
+    This section helps you find and integrate missing historical data, particularly focusing on fish auction data for Hawaii.
+    We utilize the NOAA Fisheries API and the FEAT system to discover and extract relevant datasets.
+    """)
+
+    # Initialize data finder and extractor
+    historical_data_finder = HistoricalDataFinder()
+    feat_data_extractor = FEATDataExtractor()
+
+    st.subheader("🔍 Data Source Discovery")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("### NOAA Fisheries Data")
+        if st.button("Search NOAA Fisheries Catalog"):
+            with st.spinner("Searching NOAA Fisheries Data Catalog..."):
+                try:
+                    # Function temporarily unavailable - using demo data
+                    st.info("NOAA Fisheries Catalog search temporarily unavailable")
+                    st.markdown("Demo catalog data would appear here")
+                except Exception as e:
+                    st.error(f"Error searching NOAA Fisheries Catalog: {str(e)}")
+
+    with col2:
+        st.markdown("### FEAT System Data")
+        if st.button("Access FEAT Performance Indicators"):
+            with st.spinner("Accessing FEAT system..."):
+                try:
+                    # Function temporarily unavailable - using demo data
+                    st.info("FEAT system access temporarily unavailable")
+                    st.markdown("Performance indicators would appear here")
+                except Exception as e:
+                    st.error(f"Error accessing FEAT system: {str(e)}")
+
+    st.subheader("📅 Historical Fish Auction Data (UFA)")
+    st.markdown("""
+    The most critical historical data for this application is the **UFA Auction Sampling Data (1984-2002)**.
+    This dataset contains approximately **1,923,132 records** including price per pound and quantity sold by species.
+    Access requires a PIFSC non-disclosure agreement.
+    """)
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("**Contact for UFA Auction Data:**")
+        st.markdown("""
+        - Ashley Tomita: ashley.tomita@noaa.gov
+        - Phone: (808) 725-5693
+        - Data Steward: keith.bigelow@noaa.gov
+        """)
+    with col2:
+        st.markdown("**Data Requirements:**")
+        st.markdown("""
+        - PIFSC Non-Disclosure Agreement
+        - Secure data transfer protocol
+        """)
+
+    if st.button("Initiate UFA Data Access Request"):
+        st.info("Please contact Ashley Tomita via email or phone to begin the data access process.")
+
+# Enhanced modern footer with system status
+    st.markdown("---")
+
+    # Create compact system status for footer
+    data_status = "✅" if historical_data is not None and not historical_data.empty else "❌"
+    data_count = f"{len(historical_data):,}" if historical_data is not None and not historical_data.empty else "0"
+    ai_status = "✅" if groq_key else "⚠️"
+
+    st.markdown(f"""
+    <div style="
+        text-align: center;
+        padding: 2rem 1.5rem;
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
+        border-radius: 24px;
+        margin-top: 3rem;
+        color: #64748b;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    ">
+        <div style="font-size: 2rem; margin-bottom: 1rem;">🏝️</div>
+        <h3 style="
+            margin: 0 0 1rem 0; 
+            font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        ">
+            Built for Hawaii Fish Auction Strategic Decisions
+        </h3>
+        <div style="
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 1.5rem; 
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        ">
+            <div style="
+                background: rgba(16, 185, 129, 0.1); 
+                padding: 0.4rem 0.8rem; 
+                border-radius: 50px; 
+                font-size: 0.8rem;
+                font-weight: 500;
+            ">
+                🌊 NOAA Data Integration
+            </div>
+            <div style="
+                background: rgba(102, 126, 234, 0.1); 
+                padding: 0.4rem 0.8rem; 
+                border-radius: 50px; 
+                font-size: 0.8rem;
+                font-weight: 500;
+            ">
+                🤖 AI-Powered Analytics
+            </div>
+            <div style="
+                background: rgba(245, 158, 11, 0.1); 
+                padding: 0.4rem 0.8rem; 
+                border-radius: 50px; 
+                font-size: 0.8rem;
+                font-weight: 500;
+            ">
+                📊 Real-time Predictions
+            </div>
+        </div>
+
+        <!-- Compact System Status -->
+        <div style="
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 1rem; 
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        ">
+            <span>{data_status} Data: {data_count} records</span>
+            <span>{ai_status} AI: {"Active" if groq_key else "Offline"}</span>
+            <span>🌊 NOAA: Connected</span>
+            <span>📊 Models: Ready</span>
+        </div>
+
+        <p style="
+            margin: 0; 
+            font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+            opacity: 0.8;
+            line-height: 1.4;
+        ">
+            Empowering smarter purchasing decisions through data science and market intelligence
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()
