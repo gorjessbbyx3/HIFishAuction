@@ -102,6 +102,39 @@ class GroqService:
         return """You are a Hawaii fish market expert analyzing auction conditions. 
         Focus on how environmental factors affect fish availability and pricing."""
 
+    def analyze_with_groq(self, prompt: str, data: Dict) -> str:
+        """General AI analysis using Groq API"""
+        try:
+            if not self.api_key:
+                return "AI analysis unavailable. No API key configured."
+
+            headers = {
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json"
+            }
+
+            api_data = {
+                "model": self.model,
+                "messages": [
+                    {"role": "system", "content": "You are an expert analyst for Hawaii fish market data and fisheries research."},
+                    {"role": "user", "content": prompt}
+                ],
+                "max_tokens": 1500,
+                "temperature": 0.3
+            }
+
+            response = requests.post(self.base_url, headers=headers, json=api_data, timeout=30)
+
+            if response.status_code == 200:
+                result = response.json()
+                return result['choices'][0]['message']['content']
+            else:
+                return f"AI analysis unavailable. API returned status {response.status_code}."
+
+        except Exception as e:
+            print(f"Error calling Groq API for general analysis: {str(e)}")
+            return "AI analysis unavailable due to technical issues."
+
     def _get_fallback_analysis(self) -> Dict:
         """Fallback analysis when API unavailable"""
         return {
