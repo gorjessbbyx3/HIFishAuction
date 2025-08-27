@@ -142,51 +142,47 @@ def main():
                 ">Configure prediction parameters and data sources</p>
             </div>
             <div style="
-                background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
                 color: white;
                 padding: 0.5rem 1rem;
                 border-radius: 20px;
                 font-size: 0.85rem;
                 font-weight: 600;
-                box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+                box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
             ">
-                Live Configuration
+                AI Data Gathering
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     # Create control sections in columns
-    control_col1, control_col2, control_col3, control_col4 = st.columns([1, 1, 1, 1])
+    control_col1, control_col2, control_col3, control_col4, control_col5 = st.columns([1, 1, 1, 1, 1])
 
     with control_col1:
         st.markdown("""
         <div style="
             background: white;
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 1rem;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
             border: 1px solid #e2e8f0;
-            height: 100%;
         ">
             <div style="
                 display: flex;
                 align-items: center;
-                gap: 0.75rem;
-                margin-bottom: 1rem;
-                padding-bottom: 0.75rem;
-                border-bottom: 1px solid #f1f5f9;
+                gap: 0.5rem;
+                margin-bottom: 0.5rem;
             ">
                 <div style="
                     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
                     color: white;
-                    padding: 0.5rem;
-                    border-radius: 8px;
-                    font-size: 1.1rem;
+                    padding: 0.4rem;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
                 ">🔄</div>
                 <div>
-                    <h4 style="margin: 0; color: #1e293b; font-weight: 600;">Data Management</h4>
-                    <p style="margin: 0; color: #64748b; font-size: 0.8rem;">Real-time updates</p>
+                    <h4 style="margin: 0; color: #1e293b; font-weight: 600; font-size: 0.9rem;">Data Updates</h4>
                 </div>
             </div>
         </div>
@@ -209,29 +205,71 @@ def main():
         <div style="
             background: white;
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 1rem;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
             border: 1px solid #e2e8f0;
-            height: 100%;
         ">
             <div style="
                 display: flex;
                 align-items: center;
-                gap: 0.75rem;
-                margin-bottom: 1rem;
-                padding-bottom: 0.75rem;
-                border-bottom: 1px solid #f1f5f9;
+                gap: 0.5rem;
+                margin-bottom: 0.5rem;
+            ">
+                <div style="
+                    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+                    color: white;
+                    padding: 0.4rem;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
+                ">🤖</div>
+                <div>
+                    <h4 style="margin: 0; color: #1e293b; font-weight: 600; font-size: 0.9rem;">AI Intelligence</h4>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("🤖 Gather Data", type="primary", key="ai_gather_btn"):
+            with st.spinner("AI gathering market intelligence..."):
+                try:
+                    results = ai_data_gatherer.run_comprehensive_analysis()
+                    st.success("✅ AI data collection complete!")
+                    
+                    # Show brief summary
+                    if results and len(results) > 0:
+                        for result in results[:2]:  # Show first 2 results
+                            if isinstance(result, dict) and 'summary' in result:
+                                st.caption(f"• {result['summary']}")
+                    
+                    time.sleep(2)
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"AI gathering failed: {str(e)}")
+
+    with control_col3:
+        st.markdown("""
+        <div style="
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+        ">
+            <div style="
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 0.5rem;
             ">
                 <div style="
                     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
                     color: white;
-                    padding: 0.5rem;
-                    border-radius: 8px;
-                    font-size: 1.1rem;
+                    padding: 0.4rem;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
                 ">🎯</div>
                 <div>
-                    <h4 style="margin: 0; color: #1e293b; font-weight: 600;">Target Species</h4>
-                    <p style="margin: 0; color: #64748b; font-size: 0.8rem;">Select fish species</p>
+                    <h4 style="margin: 0; color: #1e293b; font-weight: 600; font-size: 0.9rem;">Target Species</h4>
                 </div>
             </div>
         </div>
@@ -380,68 +418,60 @@ def main():
                 else:
                     st.warning(f"'{new_species}' is already in the list")
 
-    with control_col3:
+    with control_col4:
         st.markdown("""
         <div style="
             background: white;
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 1rem;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
             border: 1px solid #e2e8f0;
-            height: 100%;
         ">
             <div style="
                 display: flex;
                 align-items: center;
-                gap: 0.75rem;
-                margin-bottom: 1rem;
-                padding-bottom: 0.75rem;
-                border-bottom: 1px solid #f1f5f9;
+                gap: 0.5rem;
+                margin-bottom: 0.5rem;
             ">
                 <div style="
                     background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
                     color: white;
-                    padding: 0.5rem;
-                    border-radius: 8px;
-                    font-size: 1.1rem;
+                    padding: 0.4rem;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
                 ">📅</div>
                 <div>
-                    <h4 style="margin: 0; color: #1e293b; font-weight: 600;">Prediction Horizon</h4>
-                    <p style="margin: 0; color: #64748b; font-size: 0.8rem;">Days ahead forecast</p>
+                    <h4 style="margin: 0; color: #1e293b; font-weight: 600; font-size: 0.9rem;">Prediction Horizon</h4>
                 </div>
             </div>
         </div>
         """, unsafe_allow_html=True)
         prediction_days = st.slider("Days ahead:", 1, 5, 3, label_visibility="collapsed")
 
-    with control_col4:
+    with control_col5:
         st.markdown("""
         <div style="
             background: white;
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 1rem;
             box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
             border: 1px solid #e2e8f0;
-            height: 100%;
         ">
             <div style="
                 display: flex;
                 align-items: center;
-                gap: 0.75rem;
-                margin-bottom: 1rem;
-                padding-bottom: 0.75rem;
-                border-bottom: 1px solid #f1f5f9;
+                gap: 0.5rem;
+                margin-bottom: 0.5rem;
             ">
                 <div style="
                     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
                     color: white;
-                    padding: 0.5rem;
-                    border-radius: 8px;
-                    font-size: 1.1rem;
+                    padding: 0.4rem;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
                 ">💰</div>
                 <div>
-                    <h4 style="margin: 0; color: #1e293b; font-weight: 600;">Investment Amount</h4>
-                    <p style="margin: 0; color: #64748b; font-size: 0.8rem;">Purchase budget</p>
+                    <h4 style="margin: 0; color: #1e293b; font-weight: 600; font-size: 0.9rem;">Investment Amount</h4>
                 </div>
             </div>
         </div>
@@ -475,26 +505,8 @@ def main():
     with tab5:
         display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
 
-    # Sidebar for AI and Regulatory analysis
+    # Sidebar for Regulatory analysis
     with st.sidebar:
-        st.subheader("🤖 AI Data Gathering")
-        if st.button("Run Data Collection", key="ai_gather"):
-            with st.spinner("Gathering market intelligence..."):
-                ai_system = AIDataGatheringSystem()
-                results = ai_system.run_comprehensive_analysis()
-                st.success("✅ Data collection complete!")
-
-                # Display key findings
-                if results and len(results) > 0:
-                    st.write("**Key Findings:**")
-                    for i, result in enumerate(results[:3]):
-                        if isinstance(result, dict) and 'summary' in result:
-                            st.write(f"• {result['summary']}")
-                        elif isinstance(result, str):
-                            st.write(f"• {result}")
-                        else:
-                            st.write(f"• Analysis result {i+1}")
-
         st.subheader("🏛️ Regulatory Analysis")
         regulation_url = st.text_input("NOAA Regulation URL:", 
                                      value="https://downloads.regulations.gov/NOAA-NMFS-2021-0044-0003/content.pdf",
