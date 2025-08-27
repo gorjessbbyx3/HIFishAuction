@@ -51,21 +51,20 @@ class OceanService:
             
             # NOAA ERDDAP dataset for high-resolution SST
             dataset_id = "jplMURSST41"
-            url = f"{self.sst_base_url}/{dataset_id}.json"
             
-            params = {
-                'analysed_sst[({}):1:({})][({}):1:({})][({}):1:({})]'.format(
-                    yesterday, today, 
-                    self.hawaii_lat-0.5, self.hawaii_lat+0.5,
-                    self.hawaii_lon-0.5, self.hawaii_lon+0.5
-                )
-            }
+            # Construct proper ERDDAP URL
+            lat_min = self.hawaii_lat - 0.5
+            lat_max = self.hawaii_lat + 0.5
+            lon_min = self.hawaii_lon - 0.5
+            lon_max = self.hawaii_lon + 0.5
+            
+            url = f"{self.sst_base_url}/{dataset_id}.json?analysed_sst[({yesterday}):1:({today})][({lat_min}):1:({lat_max})][({lon_min}):1:({lon_max})]"
             
             headers = {
                 'User-Agent': 'Hawaii Fish Auction Research/1.0'
             }
             
-            response = requests.get(url, params=params, headers=headers, timeout=15)
+            response = requests.get(url, headers=headers, timeout=15)
             
             if response.status_code == 200:
                 data = response.json()
@@ -110,21 +109,20 @@ class OceanService:
             
             # NOAA ERDDAP dataset for chlorophyll-a concentration
             dataset_id = "erdMH1chla1day"  # MODIS Aqua chlorophyll data
-            url = f"{self.chlorophyll_base_url}/{dataset_id}.json"
             
-            params = {
-                'chlorophyll[({}):1:({})][({}):1:({})][({}):1:({})]'.format(
-                    week_ago, today,
-                    self.hawaii_lat-0.5, self.hawaii_lat+0.5,
-                    self.hawaii_lon-0.5, self.hawaii_lon+0.5
-                )
-            }
+            # Construct proper ERDDAP URL
+            lat_min = self.hawaii_lat - 0.5
+            lat_max = self.hawaii_lat + 0.5
+            lon_min = self.hawaii_lon - 0.5
+            lon_max = self.hawaii_lon + 0.5
+            
+            url = f"{self.chlorophyll_base_url}/{dataset_id}.json?chlorophyll[({week_ago}):1:({today})][({lat_min}):1:({lat_max})][({lon_min}):1:({lon_max})]"
             
             headers = {
                 'User-Agent': 'Hawaii Fish Auction Research/1.0'
             }
             
-            response = requests.get(url, params=params, headers=headers, timeout=15)
+            response = requests.get(url, headers=headers, timeout=15)
             
             if response.status_code == 200:
                 data = response.json()
