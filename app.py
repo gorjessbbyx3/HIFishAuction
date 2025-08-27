@@ -1446,6 +1446,7 @@ def display_enhanced_footer(historical_data, groq_key):
     data_status = "✅" if historical_data is not None and not historical_data.empty else "❌"
     data_count = f"{len(historical_data):,}" if historical_data is not None and not historical_data.empty else "0"
     ai_status = "✅" if groq_key else "⚠️"
+    ai_text = "Active" if groq_key else "Offline"
 
     st.markdown(f"""
     <div style="
@@ -1507,8 +1508,6 @@ def display_enhanced_footer(historical_data, groq_key):
                 📊 Real-time Predictions
             </div>
         </div>
-
-        <!-- Compact System Status -->
         <div style="
             display: flex; 
             justify-content: center; 
@@ -1520,11 +1519,10 @@ def display_enhanced_footer(historical_data, groq_key):
             opacity: 0.7;
         ">
             <span>{data_status} Data: {data_count} records</span>
-            <span>{ai_status} AI: {"Active" if groq_key else "Offline"}</span>
+            <span>{ai_status} AI: {ai_text}</span>
             <span>🌊 NOAA: Connected</span>
             <span>📊 Models: Ready</span>
         </div>
-
         <p style="
             margin: 0; 
             font-size: clamp(0.8rem, 1.8vw, 0.9rem);
