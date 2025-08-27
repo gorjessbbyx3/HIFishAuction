@@ -19,7 +19,7 @@ class WeatherService:
         self.base_url = "https://api.weather.gov"
         self.honolulu_grid = {"office": "HFO", "gridX": 66, "gridY": 86}  # Honolulu grid point
         self.headers = {
-            'User-Agent': 'Hawaii Fish Auction Predictor (your-email@domain.com)'
+            'User-Agent': 'Hawaii Fish Auction Predictor/1.0 (research@hawaii-fishauction.com)'
         }
 
     def get_current_weather(self) -> Dict:

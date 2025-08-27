@@ -19,7 +19,7 @@ from noaa_longline_integration import NOAALonglineIntegration
 import time
 from historical_data_finder import HistoricalDataFinder
 from feat_data_extractor import FEATDataExtractor
-from web_search_service import WebSearchService # Import the new service
+from real_web_search_service import RealWebSearchService # Import the real web search service
 from dlnr_hawaii_integration import DLNRHawaiiIntegration # Import DLNR integration
 # Import the new AI data gathering system
 from ai_data_gathering_system import AIDataGatheringSystem
@@ -66,7 +66,7 @@ def initialize_services():
         longline_data = NOAALonglineIntegration()
         historical_data_finder = HistoricalDataFinder()
         feat_data_extractor = FEATDataExtractor()
-        web_search_service = WebSearchService()
+        web_search_service = RealWebSearchService()
 
         # Initialize AI-driven data gathering system
         ai_data_gatherer = AIDataGatheringSystem()

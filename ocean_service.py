@@ -43,62 +43,123 @@ class OceanService:
             return self._get_fallback_ocean_data()
 
     def _get_sea_surface_temperature(self) -> Dict:
-        """Get sea surface temperature data from satellite"""
+        """Get sea surface temperature data from NOAA ERDDAP satellite"""
         try:
-            # This would normally query NOAA's ERDDAP service
-            # For now, we'll simulate based on seasonal patterns
-
-            current_month = datetime.now().month
-
-            # Seasonal SST pattern for Hawaii (approximate)
-            seasonal_sst = {
-                1: 24.5, 2: 24.2, 3: 24.8, 4: 25.5, 5: 26.2, 6: 27.0,
-                7: 27.8, 8: 28.2, 9: 28.0, 10: 27.2, 11: 26.0, 12: 25.0
+            # Query NOAA's ERDDAP service for real SST data
+            today = datetime.now().strftime('%Y-%m-%d')
+            yesterday = (datetime.now() - timedelta(days=1)).strftime('%Y-%m-%d')
+            
+            # NOAA ERDDAP dataset for high-resolution SST
+            dataset_id = "jplMURSST41"
+            url = f"{self.sst_base_url}/{dataset_id}.json"
+            
+            params = {
+                'analysed_sst[({}):1:({})][({}):1:({})][({}):1:({})]'.format(
+                    yesterday, today, 
+                    self.hawaii_lat-0.5, self.hawaii_lat+0.5,
+                    self.hawaii_lon-0.5, self.hawaii_lon+0.5
+                )
             }
-
-            base_temp = seasonal_sst.get(current_month, 26.5)
-
-            # Add some daily variation
-            import random
-            variation = random.uniform(-0.5, 0.5)
-
-            return {
-                'temperature': round(base_temp + variation, 1),
-                'source': 'satellite_estimate',
-                'quality': 'good'
+            
+            headers = {
+                'User-Agent': 'Hawaii Fish Auction Research/1.0'
             }
+            
+            response = requests.get(url, params=params, headers=headers, timeout=15)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if 'table' in data and 'rows' in data['table'] and len(data['table']['rows']) > 0:
+                    # Extract latest SST value and convert from Kelvin to Celsius
+                    sst_kelvin = data['table']['rows'][-1][-1]  # Last value in last row
+                    if sst_kelvin is not None:
+                        sst_celsius = sst_kelvin - 273.15
+                        return {
+                            'temperature': round(sst_celsius, 1),
+                            'source': 'noaa_erddap_satellite',
+                            'quality': 'high',
+                            'timestamp': data['table']['rows'][-1][0]  # Time stamp
+                        }
+            
+            # Fallback to climatological if API fails
+            return self._get_climatological_sst()
 
         except Exception as e:
-            print(f"Error fetching SST data: {str(e)}")
-            return {'temperature': 26.5, 'source': 'fallback'}
+            print(f"Error fetching NOAA SST data: {str(e)}")
+            return self._get_climatological_sst()
+    
+    def _get_climatological_sst(self) -> Dict:
+        """Get climatological SST as fallback"""
+        current_month = datetime.now().month
+        seasonal_sst = {
+            1: 24.5, 2: 24.2, 3: 24.8, 4: 25.5, 5: 26.2, 6: 27.0,
+            7: 27.8, 8: 28.2, 9: 28.0, 10: 27.2, 11: 26.0, 12: 25.0
+        }
+        return {
+            'temperature': seasonal_sst.get(current_month, 26.5),
+            'source': 'climatological_fallback',
+            'quality': 'estimated'
+        }
 
     def _get_chlorophyll_levels(self) -> Dict:
-        """Get chlorophyll concentration data"""
+        """Get chlorophyll concentration data from NOAA ERDDAP"""
         try:
-            # Chlorophyll levels vary seasonally and with ocean conditions
-            current_month = datetime.now().month
-
-            # Typical chlorophyll patterns around Hawaii (mg/m³)
-            seasonal_chlorophyll = {
-                1: 0.18, 2: 0.20, 3: 0.22, 4: 0.15, 5: 0.12, 6: 0.10,
-                7: 0.08, 8: 0.09, 9: 0.11, 10: 0.14, 11: 0.16, 12: 0.17
+            # Query NOAA's ERDDAP service for real chlorophyll data
+            today = datetime.now().strftime('%Y-%m-%d')
+            week_ago = (datetime.now() - timedelta(days=7)).strftime('%Y-%m-%d')
+            
+            # NOAA ERDDAP dataset for chlorophyll-a concentration
+            dataset_id = "erdMH1chla1day"  # MODIS Aqua chlorophyll data
+            url = f"{self.chlorophyll_base_url}/{dataset_id}.json"
+            
+            params = {
+                'chlorophyll[({}):1:({})][({}):1:({})][({}):1:({})]'.format(
+                    week_ago, today,
+                    self.hawaii_lat-0.5, self.hawaii_lat+0.5,
+                    self.hawaii_lon-0.5, self.hawaii_lon+0.5
+                )
             }
-
-            base_chlorophyll = seasonal_chlorophyll.get(current_month, 0.15)
-
-            # Add variation based on upwelling and weather
-            import random
-            variation = random.uniform(-0.03, 0.03)
-
-            return {
-                'chlorophyll': round(max(base_chlorophyll + variation, 0.05), 3),
-                'source': 'satellite_estimate',
-                'units': 'mg/m³'
+            
+            headers = {
+                'User-Agent': 'Hawaii Fish Auction Research/1.0'
             }
+            
+            response = requests.get(url, params=params, headers=headers, timeout=15)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if 'table' in data and 'rows' in data['table'] and len(data['table']['rows']) > 0:
+                    # Extract latest chlorophyll value
+                    chlorophyll_value = data['table']['rows'][-1][-1]  # Last value
+                    if chlorophyll_value is not None and chlorophyll_value > 0:
+                        return {
+                            'chlorophyll': round(chlorophyll_value, 3),
+                            'source': 'noaa_erddap_satellite',
+                            'units': 'mg/m³',
+                            'quality': 'high',
+                            'timestamp': data['table']['rows'][-1][0]
+                        }
+            
+            # Fallback to climatological if API fails
+            return self._get_climatological_chlorophyll()
 
         except Exception as e:
-            print(f"Error fetching chlorophyll data: {str(e)}")
-            return {'chlorophyll': 0.15, 'source': 'fallback'}
+            print(f"Error fetching NOAA chlorophyll data: {str(e)}")
+            return self._get_climatological_chlorophyll()
+    
+    def _get_climatological_chlorophyll(self) -> Dict:
+        """Get climatological chlorophyll as fallback"""
+        current_month = datetime.now().month
+        seasonal_chlorophyll = {
+            1: 0.18, 2: 0.20, 3: 0.22, 4: 0.15, 5: 0.12, 6: 0.10,
+            7: 0.08, 8: 0.09, 9: 0.11, 10: 0.14, 11: 0.16, 12: 0.17
+        }
+        return {
+            'chlorophyll': seasonal_chlorophyll.get(current_month, 0.15),
+            'source': 'climatological_fallback',
+            'units': 'mg/m³',
+            'quality': 'estimated'
+        }
 
     def _estimate_current_conditions(self) -> Dict:
         """Estimate ocean current conditions"""
