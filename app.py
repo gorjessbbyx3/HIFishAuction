@@ -108,8 +108,14 @@ def main():
     historical_data = data_manager.get_historical_price_data()
     groq_key = os.getenv('GROQ_API_KEY')
 
-    # Enterprise control panel
-    st.markdown("""
+    # Current date and time in HST
+    from datetime import datetime
+    import pytz
+    
+    hst_tz = pytz.timezone('Pacific/Honolulu')
+    current_hst = datetime.now(hst_tz)
+    
+    st.markdown(f"""
     <div style="
         background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
         border-radius: 16px;
@@ -117,41 +123,30 @@ def main():
         margin-bottom: 2rem;
         border: 1px solid #e2e8f0;
         box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        text-align: center;
     ">
         <div style="
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid #e2e8f0;
+            color: #1e293b;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
         ">
-            <div>
-                <h3 style="
-                    margin: 0;
-                    color: #1e293b;
-                    font-size: 1.25rem;
-                    font-weight: 700;
-                    font-family: 'Inter', sans-serif;
-                ">Control Center</h3>
-                <p style="
-                    margin: 0.25rem 0 0 0;
-                    color: #64748b;
-                    font-size: 0.9rem;
-                    font-weight: 400;
-                ">Configure prediction parameters and data sources</p>
-            </div>
-            <div style="
-                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-                color: white;
-                padding: 0.5rem 1rem;
-                border-radius: 20px;
-                font-size: 0.85rem;
-                font-weight: 600;
-                box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-            ">
-                AI Data Gathering
-            </div>
+            🏝️ Hawaii Standard Time
+        </div>
+        <div style="
+            color: #3b82f6;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        ">
+            {current_hst.strftime('%I:%M %p')}
+        </div>
+        <div style="
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 500;
+        ">
+            {current_hst.strftime('%A, %B %d, %Y')}
         </div>
     </div>
     """, unsafe_allow_html=True)
