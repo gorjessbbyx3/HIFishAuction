@@ -232,17 +232,20 @@ def main():
         if st.button("🤖 Gather Data", type="primary", key="ai_gather_btn"):
             with st.spinner("AI gathering market intelligence..."):
                 try:
-                    results = ai_data_gatherer.run_comprehensive_analysis()
-                    st.success("✅ AI data collection complete!")
-                    
-                    # Show brief summary
-                    if results and len(results) > 0:
-                        for result in results[:2]:  # Show first 2 results
-                            if isinstance(result, dict) and 'summary' in result:
-                                st.caption(f"• {result['summary']}")
-                    
-                    time.sleep(2)
-                    st.rerun()
+                    if ai_data_gatherer and hasattr(ai_data_gatherer, 'run_comprehensive_analysis'):
+                        results = ai_data_gatherer.run_comprehensive_analysis()
+                        st.success("✅ AI data collection complete!")
+                        
+                        # Show brief summary
+                        if results and len(results) > 0:
+                            for result in results[:2]:  # Show first 2 results
+                                if isinstance(result, dict) and 'summary' in result:
+                                    st.caption(f"• {result['summary']}")
+                        
+                        time.sleep(2)
+                        st.rerun()
+                    else:
+                        st.warning("AI data gathering system not available")
                 except Exception as e:
                     st.error(f"AI gathering failed: {str(e)}")
 

@@ -817,3 +817,37 @@ class AIDataGatheringSystem:
                 'error': str(e),
                 'analysis_timestamp': datetime.now().isoformat()
             }
+
+    def run_comprehensive_analysis(self) -> List[Dict]:
+        """Run comprehensive data gathering and analysis"""
+        try:
+            results = []
+            
+            # Run autonomous data collection
+            collection_result = self.autonomous_data_collection()
+            results.append({
+                'type': 'data_collection',
+                'summary': f"Checked {collection_result.get('sources_checked', 0)} sources, {collection_result.get('successful_collections', 0)} successful",
+                'data': collection_result
+            })
+            
+            # Discover new sources
+            new_sources = self.discover_new_data_sources()
+            results.append({
+                'type': 'source_discovery',
+                'summary': f"Discovered {len(new_sources)} new data sources",
+                'data': new_sources
+            })
+            
+            # Generate market intelligence
+            intelligence = self.advanced_market_intelligence()
+            results.append({
+                'type': 'market_intelligence',
+                'summary': f"Market analysis complete with {intelligence.get('confidence_score', 0)*100:.0f}% confidence",
+                'data': intelligence
+            })
+            
+            return results
+            
+        except Exception as e:
+            return [{'type': 'error', 'summary': f"Analysis failed: {str(e)}", 'data': {}}]
