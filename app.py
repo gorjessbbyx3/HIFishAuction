@@ -508,21 +508,7 @@ def main():
     with tab5:
         display_autonomous_data_collection_tab(ai_data_gatherer, web_search_service)
 
-    # Sidebar for Regulatory analysis
-    with st.sidebar:
-        st.subheader("🏛️ Regulatory Analysis")
-        regulation_url = st.text_input("NOAA Regulation URL:", 
-                                     value="https://downloads.regulations.gov/NOAA-NMFS-2021-0044-0003/content.pdf",
-                                     help="Enter a regulations.gov document URL")
-
-        if st.button("Analyze Regulation", key="analyze_reg"):
-            if regulation_url:
-                with st.spinner("Analyzing regulatory document..."):
-                    regulatory_system = NOAARegulatoryIntegration()
-                    analysis = regulatory_system.process_regulation_url(regulation_url)
-                    st.text_area("Regulatory Analysis:", analysis, height=300)
-            else:
-                st.warning("Please enter a regulation URL")
+    
 
     # Call the enhanced footer function at the end of main()
     try:
