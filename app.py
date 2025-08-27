@@ -38,9 +38,25 @@ st.set_page_config(
 @st.cache_resource
 def initialize_services():
     """Initialize all services with caching"""
+    # Initialize all variables with defaults first
+    data_manager = None
+    prediction_model = None
+    weather_service = None
+    ocean_service = None
+    groq_service = None
+    ecosystem_data = None
+    global_analyzer = None
+    undercurrent_api = None
+    longline_data = None
+    historical_data_finder = None
+    feat_data_extractor = None
+    web_search_service = None
+    ai_data_gatherer = None
+    dlnr_hawaii = None
+    
     try:
         data_manager = DataManager()
-        prediction_model = PredictionModel(data_manager)
+        prediction_model = PredictionModel()
         weather_service = WeatherService()
         ocean_service = OceanService()
         groq_service = GroqService()
@@ -55,13 +71,15 @@ def initialize_services():
         # Initialize AI-driven data gathering system
         ai_data_gatherer = AIDataGatheringSystem()
 
-    except:
+    except Exception as e:
+        print(f"Error initializing services: {str(e)}")
         web_search_service = None
         ai_data_gatherer = None
 
     try:
         dlnr_hawaii = DLNRHawaiiIntegration()
-    except:
+    except Exception as e:
+        print(f"Error initializing DLNR Hawaii: {str(e)}")
         dlnr_hawaii = None
 
     return (data_manager, prediction_model, weather_service, ocean_service, 
