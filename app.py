@@ -102,7 +102,7 @@ def main():
 
     (data_manager, prediction_model, weather_service, ocean_service, 
      groq_service, ecosystem_data, global_analyzer, undercurrent_api, longline_data,
-     historical_data_finder, feat_data_extractor, web_search_service, ai_data_gatherer) = initialize_services()
+     historical_data_finder, feat_data_extractor, web_search_service, dlnr_hawaii, ai_data_gatherer) = initialize_services()
 
     # Get system data for footer status (moved status indicators to footer)
     historical_data = data_manager.get_historical_price_data()
